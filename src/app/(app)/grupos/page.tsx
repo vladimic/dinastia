@@ -5,6 +5,7 @@ import { listaDaFamilia } from "@/lib/listaGrupos";
 import { padroesDeLinha } from "@/lib/simulacao";
 import { ehAdministrador } from "@/lib/usuario";
 import { Cabecalho } from "./Cabecalho";
+import { visoesDoGrupo } from "./visoesDoGrupo";
 import { SeletorFamilia } from "./SeletorFamilia";
 import { GrupoDetalhe } from "./GrupoDetalhe";
 import { SeletorGrupo } from "./SeletorGrupo";
@@ -27,7 +28,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/grupos">["
 
   // tudo o que não depende do grupo aberto é buscado junto com ele (antes eram três etapas em fila).
   // Os links da tela sempre levam a família na URL; sem ela, a lista precisa esperar o grupo para saber qual é.
-  const [detalhe, gruposPedida, cores, contagem, indices, padroes, admin] = await Promise.all([
+  const [detalhe, gruposPedida, cores, contagem, indices, padroes, admin, visoes] = await Promise.all([
     numeroGrupo ? carregarGrupo(numeroGrupo) : Promise.resolve(null),
     pedida ? listaDaFamilia(pedida.slug) : Promise.resolve(null),
     listarCoresContemplacao(),
@@ -35,6 +36,8 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/grupos">["
     numeroGrupo ? listarIndices() : Promise.resolve([]),
     numeroGrupo ? carregarPadroesSimulador() : Promise.resolve(padroesDeLinha(null)),
     ehAdministrador(),
+    // visões do simulador deste usuário, na família do grupo aberto (só se há grupo aberto)
+    numeroGrupo ? visoesDoGrupo(numeroGrupo) : Promise.resolve([]),
   ]);
   // sem família na URL, a lista mostra a família do grupo aberto
   const familia = pedida ?? FAMILIAS.find((f) => f.slug === detalhe?.familia) ?? FAMILIAS[0];
@@ -95,6 +98,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/grupos">["
             hoje={hoje}
             padroes={padroes}
             abaInicial={aba}
+            visoes={visoes}
             podeEditar={admin}
           />
         ) : (

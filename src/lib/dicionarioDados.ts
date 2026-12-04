@@ -267,6 +267,22 @@ export const DICIONARIO: TabelaDic[] = [
     ],
   },
   {
+    tabela: "visao_simulador",
+    grupo: "Acesso",
+    descricao: "Visões do simulador de cada usuário (até 8 por família): o que fica oculto em colunas, linhas, cabeçalho das colunas e painel da esquerda. Cada usuário só enxerga as suas. Tela: Grupos e Tabelas › Simulador › Personalizar tela.",
+    colunas: [
+      t("id", "número", true, "Identificador da visão.", "PK"),
+      t("usuario_email", "texto", true, "E-mail do login de quem criou a visão (preenchido sozinho).", "UK (com familia e posicao)"),
+      t("familia", "texto", true, "Família do simulador (imoveis, veiculos, servicos, outros_bens): cada família tem as suas colunas e linhas."),
+      t("posicao", "inteiro", true, "Ordem da aba, de 1 a 8, única por usuário e família."),
+      t("nome", "texto", true, "Nome da aba (padrão “Visão N”), até 22 caracteres."),
+      t("descricao", "texto", true, "Texto livre que aparece ao passar o mouse sobre a aba, até 300 caracteres."),
+      t("ocultos", "JSON", true, "O que fica oculto, por código: colunas, cabecalho, linhas e esquerda. Item novo do simulador nasce visível (só se guarda o que foi desligado)."),
+      t("criado_em", "data e hora", true, "Quando a visão foi criada."),
+      t("atualizado_em", "data e hora", true, "Última alteração."),
+    ],
+  },
+  {
     tabela: "usuario",
     grupo: "Acesso",
     descricao: "Quem pode entrar no Dinastia e se é administrador. Contém dados pessoais (CPF, telefone): proteja o arquivo exportado. Tela: Cadastros › Usuários.",

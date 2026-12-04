@@ -9,6 +9,10 @@ import { salvarCampoGrupo, type CampoGrupo } from "./actions";
 import { SimulacaoProvider, useSimulacao } from "./SimulacaoContext";
 import { DadosGrupo } from "./DadosGrupo";
 import { Simulador } from "./Simulador";
+import { ExportarImagem } from "./ExportarImagem";
+import { PersonalizarVisao } from "./PersonalizarVisao";
+import { criarVisao, removerVisao } from "./visoes";
+import { MAX_VISOES, SEM_OCULTOS, familiaTemVisoes, type Visao } from "@/lib/visoes";
 
 // Grupos e Tabelas: um resumo fixo e duas abas (Dados do grupo · Simulador); o seletor de grupo fica no cabeçalho principal da página.
 // Os dados só ficam editáveis com a edição ligada; cada campo grava assim que é alterado, como na versão 1.
@@ -56,6 +60,8 @@ type Props = {
   hoje: string;
   padroes: PadroesSimulador;
   abaInicial: Aba;
+  /** visões do simulador deste usuário, na família do grupo (até 8) */
+  visoes?: Visao[];
   /** só administradores ligam o Modo Edição */
   podeEditar: boolean;
 };
@@ -78,8 +84,32 @@ export function GrupoDetalhe(p: Props) {
   );
 }
 
-function Conteudo({ grupo: g, familiaNome, indices, hoje, padroes, abaInicial, podeEditar }: Props) {
+function Conteudo({ grupo: g, familiaNome, indices, hoje, padroes, abaInicial, visoes: visoesIniciais = [], podeEditar }: Props) {
   const router = useRouter();
+  // visões do simulador (Personalizar tela): a aba "Simulador" é a completa e fixa; as visões são abas ao lado dela
+  const temVisoes = familiaTemVisoes(g.familia);
+  const [visoes, setVisoes] = useState<Visao[]>(visoesIniciais);
+  const [visaoId, setVisaoId] = useState<number | null>(null);
+  const [personalizando, setPersonalizando] = useState(false);
+  const [exportando, setExportando] = useState(false);
+  const [msgVisao, setMsgVisao] = useState<string | null>(null);
+  const visaoAtiva = visoes.find((v) => v.id === visaoId) ?? null;
+  async function novaVisao() {
+    setMsgVisao(null);
+    const r = await criarVisao(g.familia, visaoAtiva?.ocultos ?? SEM_OCULTOS); // copia a visão em que você está
+    if (!r.ok) return setMsgVisao(r.erro);
+    setVisoes((vs) => [...vs, r.visao].sort((a, b) => a.posicao - b.posicao));
+    setVisaoId(r.visao.id);
+    trocarAba("simulador");
+    setPersonalizando(true);
+  }
+  async function tirarVisao(id: number) {
+    const r = await removerVisao(id);
+    if (!r.ok) return setMsgVisao("Não foi possível remover. Tente de novo.");
+    setVisoes((vs) => vs.filter((v) => v.id !== id));
+    setVisaoId(null);
+    setPersonalizando(false);
+  }
   const inicial: Info = {
     participantes: milhar(g.participantes),
     taxa_adm_total: pct(g.taxa_adm_total),
@@ -176,18 +206,61 @@ function Conteudo({ grupo: g, familiaNome, indices, hoje, padroes, abaInicial, p
                 type="button"
                 role="tab"
                 id={`aba-${k}`}
-                aria-selected={aba === k}
+                aria-selected={aba === k && (k !== "simulador" || visaoId === null)}
                 aria-controls={`painel-${k}`}
-                onClick={() => trocarAba(k)}
+                onClick={() => {
+                  if (k === "simulador") setVisaoId(null);
+                  trocarAba(k);
+                }}
                 className={
                   "border-b-[3px] px-4 py-1.5 text-sm font-bold " +
-                  (aba === k ? "border-laranja text-navy" : "border-transparent text-tinta hover:text-navy")
+                  (aba === k && (k !== "simulador" || visaoId === null) ? "border-laranja text-navy" : "border-transparent text-tinta hover:text-navy")
                 }
               >
                 {rotulo}
               </button>
             ))}
+            {/* visões do simulador: o mouse sobre a aba mostra a descrição */}
+            {temVisoes &&
+              visoes.map((v) => {
+                const ativa = aba === "simulador" && visaoId === v.id;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={ativa}
+                    aria-controls="painel-simulador"
+                    title={v.descricao || v.nome}
+                    onClick={() => {
+                      setVisaoId(v.id);
+                      trocarAba("simulador");
+                    }}
+                    className={"border-b-[3px] px-3 py-1.5 text-sm font-bold whitespace-nowrap " + (ativa ? "border-laranja text-navy" : "border-transparent text-tinta hover:text-navy")}
+                  >
+                    {v.nome}
+                  </button>
+                );
+              })}
           </div>
+          {aba === "simulador" && temVisoes && (
+            <div className="flex flex-wrap items-center gap-2 pb-1.5">
+              {msgVisao && <span role="alert" className="text-[12px] font-semibold text-[#9b1c1c]">{msgVisao}</span>}
+              {visaoAtiva && (
+                <button type="button" onClick={() => setPersonalizando(true)} className="min-h-8 rounded-[10px] border border-navy px-3 text-xs font-bold text-navy hover:bg-linha">
+                  Personalizar tela
+                </button>
+              )}
+              {visoes.length < MAX_VISOES && (
+                <button type="button" onClick={novaVisao} title={visaoAtiva ? `Cria uma visão nova copiando a ${visaoAtiva.nome}` : "Cria uma visão nova a partir do simulador completo"} className="min-h-8 rounded-[10px] border border-borda-campo px-3 text-xs font-bold text-tinta hover:bg-linha">
+                  + Nova visão
+                </button>
+              )}
+              <button type="button" onClick={() => setExportando(true)} className="min-h-8 rounded-[10px] border border-borda-campo px-3 text-xs font-bold text-tinta hover:bg-linha">
+                Exportar imagem
+              </button>
+            </div>
+          )}
           {aba === "dados" && (
             <div className="flex items-center gap-2.5 pb-2">
               <span id="rotulo-edicao" className={"text-[13px] font-bold " + (editando ? "text-alerta" : "text-tinta")}>
@@ -214,8 +287,19 @@ function Conteudo({ grupo: g, familiaNome, indices, hoje, padroes, abaInicial, p
           <DadosGrupo />
         </div>
         <div role="tabpanel" id="painel-simulador" aria-labelledby="aba-simulador" hidden={aba !== "simulador"}>
-          <Simulador hoje={hoje} padroes={padroes} />
+          <Simulador hoje={hoje} padroes={padroes} ocultos={visaoAtiva?.ocultos ?? SEM_OCULTOS} />
         </div>
+        {personalizando && visaoAtiva && (
+          <PersonalizarVisao
+            key={visaoAtiva.id}
+            visao={visaoAtiva}
+            familia={g.familia}
+            aoMudar={(nv) => setVisoes((vs) => vs.map((x) => (x.id === nv.id ? nv : x)))}
+            aoRemover={() => tirarVisao(visaoAtiva.id)}
+            aoFechar={() => setPersonalizando(false)}
+          />
+        )}
+        {exportando && <ExportarImagem alvoId="simulador-captura" nomeArquivo={`simulacao-grupo-${g.numero}${visaoAtiva ? `-${visaoAtiva.nome.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` : ""}.png`} aoFechar={() => setExportando(false)} />}
       </div>
     </DadosCtx.Provider>
   );
