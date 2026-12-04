@@ -437,7 +437,7 @@ function Tipos() {
           return (
             <li
               key={t.codigo}
-              className={"flex min-h-9 items-center gap-2.5 rounded-lg border px-3 text-[13px] " + (on ? "border-[#cfe3d3] bg-ok-fundo font-bold text-ok" : "border-[#ece8de] text-tinta")}
+              className={"flex min-h-9 items-center gap-2.5 rounded-lg border px-3 text-[13px] " + (on ? "border-borda-campo bg-white font-bold text-navy" : "border-[#ece8de] text-tinta/60")}
             >
               {editando ? (
                 <input

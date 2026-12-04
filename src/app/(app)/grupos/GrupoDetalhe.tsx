@@ -343,7 +343,7 @@ function Resumo() {
         <span id="rotulo-tipos-grupo" className={rotulo}>
           Tipos de parcela
         </span>
-        {/* em verde os oferecidos; os demais ficam apagados. A escolha do tipo é feita no simulador */}
+        {/* em preto os oferecidos; os demais ficam em cinza. A escolha do tipo é feita no simulador */}
         <div role="group" aria-labelledby="rotulo-tipos-grupo" className="flex flex-wrap gap-1">
           {tipos.map((t) => {
             const on = disponiveis.has(t.codigo);
@@ -353,7 +353,7 @@ function Resumo() {
                 title={on ? `${t.descricao}: oferecido pelo grupo` : `${t.descricao}: não oferecido pelo grupo`}
                 className={
                   "rounded-md border px-1.5 py-0.5 text-[12px] font-bold tabular-nums " +
-                  (on ? "border-[#b8dcc0] bg-ok-fundo text-ok" : "border-borda bg-linha text-tinta/50")
+                  (on ? "border-borda-campo bg-white text-navy" : "border-borda bg-linha text-tinta/50")
                 }
               >
                 {t.rotulo ?? `${t.pct}%`}<span className="sr-only">{on ? " oferecido" : " não oferecido"}</span>
