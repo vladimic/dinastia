@@ -130,6 +130,13 @@ function Informacoes() {
             info.participantes || "—"
           )}
         </Campo>
+        <Campo rotulo="Dia de vencimento">
+          {editando ? (
+            <input className={campo} inputMode="numeric" aria-label="Dia de vencimento" value={info.dia_vencimento} onChange={muda("dia_vencimento")} onBlur={sai("dia_vencimento")} onKeyDown={enter} />
+          ) : (
+            info.dia_vencimento || "—"
+          )}
+        </Campo>
         <Campo rotulo="Taxa de administração">
           {editando ? (
             <input className={campo} inputMode="decimal" aria-label="Taxa de administração" value={info.taxa_adm_total} onChange={muda("taxa_adm_total")} onBlur={sai("taxa_adm_total")} onKeyDown={enter} />
@@ -181,13 +188,6 @@ function Informacoes() {
             </select>
           ) : (
             <span className="capitalize">{mes || "—"}</span>
-          )}
-        </Campo>
-        <Campo rotulo="Dia de vencimento">
-          {editando ? (
-            <input className={campo} inputMode="numeric" aria-label="Dia de vencimento" value={info.dia_vencimento} onChange={muda("dia_vencimento")} onBlur={sai("dia_vencimento")} onKeyDown={enter} />
-          ) : (
-            info.dia_vencimento || "—"
           )}
         </Campo>
 
