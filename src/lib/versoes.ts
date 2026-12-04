@@ -2,6 +2,13 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0153",
+    data: "04/12/2026",
+    itens: [
+      "Informações do grupo: nova ordem dos campos: Participantes, Dia de vencimento, Taxa de administração, Fundo de reserva, Índice, Reajuste em, 1ª correção, Fidelidade libera e Parcela mínima.",
+    ],
+  },
+  {
     numero: "0152",
     data: "04/12/2026",
     itens: [
