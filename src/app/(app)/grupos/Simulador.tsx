@@ -5,6 +5,7 @@ import type { Modalidade } from "@/lib/grupos";
 import { CHAVE_VISUAL, calcularBase, calcularColuna, calcularColunaPct, type Coluna as Calc, type PadroesSimulador, type PlanoFases, type TipoLance } from "@/lib/simulacao";
 import { useSimulacao } from "./SimulacaoContext";
 import { useDados } from "./GrupoDetalhe";
+import { SEM_OCULTOS, type Ocultos } from "@/lib/visoes";
 
 // Simulador do grupo: os cálculos vêm de src/lib/simulacao.ts, com os parâmetros numa coluna à esquerda
 // e a grade de resultados à direita.
@@ -74,7 +75,9 @@ function Martelo() {
   );
 }
 
-const GRADE = "grid grid-cols-[10.5rem_repeat(5,minmax(0,1fr))] gap-x-1.5";
+const GRADE = "grid gap-x-1.5";
+// 10,5 rem de rótulos + uma coluna por modalidade visível (a visão escolhida pode ocultar colunas)
+const modelo = (n: number) => ({ gridTemplateColumns: `10.5rem repeat(${n}, minmax(0,1fr))` });
 
 // botão − ou + do campo de parcelas (o limite de cada lance vem de `teto`)
 function Passo({ sinal, rotulo, desligado, aoClicar }: { sinal: string; rotulo: string; desligado: boolean; aoClicar: () => void }) {
@@ -92,10 +95,10 @@ function Passo({ sinal, rotulo, desligado, aoClicar }: { sinal: string; rotulo: 
   );
 }
 
-function Cabecalho({ c, aoMudarQtd }: { c: Coluna; aoMudarQtd: (v: string) => void }) {
+function Cabecalho({ c, aoMudarQtd, oculto }: { c: Coluna; aoMudarQtd: (v: string) => void; oculto: (k: string) => boolean }) {
   const qtdNum = Number(c.qtd) || 0;
   return (
-    <div className={`@container flex min-h-[7rem] flex-col gap-1.5 rounded-t-lg border-t-4 px-2.5 py-2 ${BORDA[c.tipo]} ${FUNDO[c.tipo]}`}>
+    <div className={`@container flex ${oculto("parcelas") && oculto("concorrencia") && oculto("proprioPct") ? "min-h-[2.5rem]" : "min-h-[7rem]"} flex-col gap-1.5 rounded-t-lg border-t-4 px-2.5 py-2 ${BORDA[c.tipo]} ${FUNDO[c.tipo]}`}>
       <div className="flex items-center gap-1.5">
         {c.numero && (
           <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 border-navy text-[11px] leading-none font-extrabold">{c.numero}</span>
@@ -103,10 +106,10 @@ function Cabecalho({ c, aoMudarQtd }: { c: Coluna; aoMudarQtd: (v: string) => vo
         <span className="text-[13px] leading-tight font-extrabold">{c.titulo}</span>
       </div>
       {!c.numero ? (
-        <span className="mt-auto text-[11px] font-semibold text-tinta">Sem lance</span>
+        !oculto("parcelas") && <span className="mt-auto text-[11px] font-semibold text-tinta">Sem lance</span>
       ) : (
         <>
-          {c.oferecido && c.qtd !== null && (
+          {!oculto("parcelas") && c.oferecido && c.qtd !== null && (
             <div className="flex flex-col gap-0.5">
               <label
                 className={"flex items-center text-[11px] font-semibold text-tinta " + (c.qtdFixa ? "gap-1" : "gap-0.5 whitespace-nowrap")}
@@ -157,7 +160,7 @@ function Cabecalho({ c, aoMudarQtd }: { c: Coluna; aoMudarQtd: (v: string) => vo
               </label>
             </div>
           )}
-          <div className="text-[10px] font-bold text-tinta">
+          {!oculto("concorrencia") && <div className="text-[10px] font-bold text-tinta">
             <div className="flex justify-between">
               <span>Concorrência</span>
               <span className="tabular-nums">{c.concorrencia === null ? "—" : `${c.concorrencia.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`}</span>
@@ -165,51 +168,60 @@ function Cabecalho({ c, aoMudarQtd }: { c: Coluna; aoMudarQtd: (v: string) => vo
             <div className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-white" role="img" aria-label={`Concorrência ${c.concorrencia ?? 0}%`}>
               <div className={"h-full " + BARRA[c.tipo]} style={{ width: `${Math.min(100, (c.concorrencia ?? 0) * 3)}%` }} />
             </div>
-          </div>
-          <div className="mt-auto flex items-center gap-1 text-[10px] font-bold whitespace-nowrap text-tinta">
-            {c.calc ? p1(c.calc.proprioPct) : "—"} próprio
-          </div>
+          </div>}
+          {!oculto("proprioPct") && (
+            <div className="mt-auto flex items-center gap-1 text-[10px] font-bold whitespace-nowrap text-tinta">
+              {c.calc ? p1(c.calc.proprioPct) : "—"} próprio
+            </div>
+          )}
         </>
       )}
     </div>
   );
 }
 
-function Grade({ colunas, aoMudarQtd }: { colunas: Coluna[]; aoMudarQtd: (t: TipoLance) => (v: string) => void }) {
+function Grade({ colunas, aoMudarQtd, ocultos }: { colunas: Coluna[]; aoMudarQtd: (t: TipoLance) => (v: string) => void; ocultos: Ocultos }) {
+  const linhaOculta = (k: string) => ocultos.linhas.includes(k);
+  const cabOculto = (k: string) => ocultos.cabecalho.includes(k);
   const rotulo = "flex items-center px-2 text-[12px] leading-tight font-bold text-tinta";
   const celula = "flex min-h-[2.5rem] flex-col items-center justify-center border-b border-linha px-1 text-center";
   const valor = "text-[14px] leading-tight font-bold tabular-nums";
   const aviso = (c: Coluna) => c.bloqueio ?? (c.oferecido ? null : "Grupo não oferece");
   const [aberto, setAberto] = useState(true); // mostra ou recolhe recurso da carta e recurso próprio
-  const lance: { r: string; v: (c: Coluna) => string; forte?: boolean }[] = [
-    { r: "Recurso da Carta (embutido)", v: (c) => (c.calc && c.tipo !== "SOR" ? dinheiro(c.calc.recursoCarta) : "—") },
-    { r: "Recurso Próprio (dinheiro)", v: (c) => (c.calc && c.tipo !== "SOR" ? dinheiro(c.calc.recursoProprio) : "—") },
-    { r: "Lance Total", v: (c) => (c.calc && c.tipo !== "SOR" ? dinheiro(c.calc.lanceTotal) : "—"), forte: true },
+  const lanceTodas: { k: string; r: string; v: (c: Coluna) => string; forte?: boolean }[] = [
+    { k: "carta", r: "Recurso da Carta (embutido)", v: (c) => (c.calc && c.tipo !== "SOR" ? dinheiro(c.calc.recursoCarta) : "—") },
+    { k: "proprio", r: "Recurso Próprio (dinheiro)", v: (c) => (c.calc && c.tipo !== "SOR" ? dinheiro(c.calc.recursoProprio) : "—") },
+    { k: "total", r: "Lance Total", v: (c) => (c.calc && c.tipo !== "SOR" ? dinheiro(c.calc.lanceTotal) : "—"), forte: true },
   ];
-  const visiveis = aberto ? lance : lance.slice(-1);
-  const linhasCima: { r: string; v: (c: Coluna) => string; avisar?: boolean; forte?: boolean }[] = [
-    { r: "Crédito Disponível após a Contemplação", v: (c) => dinheiro(c.calc?.creditoDisponivel), forte: true },
-    { r: "Valor da Parcela após a Contemplação", v: (c) => dinheiro(c.calc?.parcelaApos), forte: true },
-    { r: "Prazo Restante", v: (c) => (c.calc && c.calc.prazoRestante > 0 ? String(c.calc.prazoRestante) : "—") },
+  const lance = lanceTodas.filter((l) => !linhaOculta(l.k));
+  // recolher só vale quando o Lance Total está visível (é nele que fica o botão)
+  const visiveis = aberto || !lance.some((l) => l.forte) ? lance : lance.filter((l) => l.forte);
+  const comRecolher = lance.some((l) => l.forte) && lance.some((l) => !l.forte);
+  const linhasCimaTodas: { k: string; r: string; v: (c: Coluna) => string; avisar?: boolean; forte?: boolean }[] = [
+    { k: "credDisp", r: "Crédito Disponível após a Contemplação", v: (c) => dinheiro(c.calc?.creditoDisponivel), forte: true },
+    { k: "parcela", r: "Valor da Parcela após a Contemplação", v: (c) => dinheiro(c.calc?.parcelaApos), forte: true },
+    { k: "prazo", r: "Prazo Restante", v: (c) => (c.calc && c.calc.prazoRestante > 0 ? String(c.calc.prazoRestante) : "—") },
   ];
-  const linhasBaixo: { r: string; v: (c: Coluna) => string }[] = [
-    { r: "Saldo Devedor", v: (c) => dinheiro(c.calc?.saldoDevedor) },
-    { r: "Valor Investido", v: (c) => dinheiro(c.calc?.valorInvestido) },
-    { r: "Custo Mensal", v: (c) => (c.calc?.custoMensal == null ? "—" : p2(c.calc.custoMensal * 100)) },
-    { r: "Custo Anual", v: (c) => (c.calc?.custoAnual == null ? "—" : p2(c.calc.custoAnual * 100)) },
-    { r: "Crédito - Lance com Recurso Próprio", v: (c) => dinheiro(c.calc?.creditoMenosProprio) },
+  const linhasCima = linhasCimaTodas.filter((l) => !linhaOculta(l.k));
+  const linhasBaixoTodas: { k: string; r: string; v: (c: Coluna) => string }[] = [
+    { k: "saldo", r: "Saldo Devedor", v: (c) => dinheiro(c.calc?.saldoDevedor) },
+    { k: "invest", r: "Valor Investido", v: (c) => dinheiro(c.calc?.valorInvestido) },
+    { k: "cmensal", r: "Custo Mensal", v: (c) => (c.calc?.custoMensal == null ? "—" : p2(c.calc.custoMensal * 100)) },
+    { k: "canual", r: "Custo Anual", v: (c) => (c.calc?.custoAnual == null ? "—" : p2(c.calc.custoAnual * 100)) },
+    { k: "liquido", r: "Crédito - Lance com Recurso Próprio", v: (c) => dinheiro(c.calc?.creditoMenosProprio) },
   ];
+  const linhasBaixo = linhasBaixoTodas.filter((l) => !linhaOculta(l.k));
 
   return (
-    <div className="min-w-[46rem] rounded-2xl border border-borda bg-white p-2">
-      <div className={GRADE}>
+    <div className="rounded-2xl border border-borda bg-white p-2" style={{ minWidth: `${10.5 + colunas.length * 7.1}rem` }}>
+      <div className={GRADE} style={modelo(colunas.length)}>
         <div aria-hidden="true" />
         {colunas.map((c) => (
-          <Cabecalho key={c.chave} c={c} aoMudarQtd={aoMudarQtd(c.tipo)} />
+          <Cabecalho key={c.chave} c={c} aoMudarQtd={aoMudarQtd(c.tipo)} oculto={cabOculto} />
         ))}
       </div>
       {/* bloco LANCE: recurso da carta, recurso próprio e o total */}
-      <div className={GRADE + " border-b border-linha"}>
+      {visiveis.length > 0 && <div className={GRADE + " border-b border-linha"} style={modelo(colunas.length)}>
         <div>
           <div className="flex h-full overflow-hidden rounded-l-lg border border-borda-campo">
             <div className="flex w-6 shrink-0 items-center justify-center bg-navy text-white">
@@ -219,7 +231,7 @@ function Grade({ colunas, aoMudarQtd }: { colunas: Coluna[]; aoMudarQtd: (t: Tip
               {visiveis.map((l) => (
                 <div key={l.r} className={(aberto ? "min-h-[2.5rem] " : "min-h-[3.25rem] ") + "flex flex-1 items-center gap-1 px-2 text-[12px] leading-tight text-tinta " + (l.forte ? "bg-lavanda font-extrabold" : "font-bold")}>
                   {l.r}
-                  {l.forte && (
+                  {l.forte && comRecolher && (
                     <button
                       type="button"
                       onClick={() => setAberto((v) => !v)}
@@ -254,9 +266,9 @@ function Grade({ colunas, aoMudarQtd }: { colunas: Coluna[]; aoMudarQtd: (t: Tip
               </div>
             );
           })}
-      </div>
+      </div>}
       {linhasCima.map((l) => (
-        <div key={l.r} className={GRADE}>
+        <div key={l.r} className={GRADE} style={modelo(colunas.length)}>
           <div className={rotulo + " border-b border-linha"}>{l.r}</div>
           {colunas.map((c) => {
             const msg = l.avisar ? aviso(c) : null;
@@ -268,17 +280,19 @@ function Grade({ colunas, aoMudarQtd }: { colunas: Coluna[]; aoMudarQtd: (t: Tip
           })}
         </div>
       ))}
-      <div className={GRADE + " py-1.5"}>
-        <div aria-hidden="true" />
-        {colunas.map((c) => (
-          <div key={c.chave} className={`flex min-h-[3.2rem] flex-col items-center justify-center rounded-md px-1.5 py-1 text-center ${FUNDO[c.tipo]}`}>
-            <div className="text-[11px] font-bold">{c.rodape.titulo}</div>
-            <div className="text-[10px] text-tinta">{c.rodape.texto}</div>
-          </div>
-        ))}
-      </div>
+      {!cabOculto("rodape") && (
+        <div className={GRADE + " py-1.5"} style={modelo(colunas.length)}>
+          <div aria-hidden="true" />
+          {colunas.map((c) => (
+            <div key={c.chave} className={`flex min-h-[3.2rem] flex-col items-center justify-center rounded-md px-1.5 py-1 text-center ${FUNDO[c.tipo]}`}>
+              <div className="text-[11px] font-bold">{c.rodape.titulo}</div>
+              <div className="text-[10px] text-tinta">{c.rodape.texto}</div>
+            </div>
+          ))}
+        </div>
+      )}
       {linhasBaixo.map((l) => (
-        <div key={l.r} className={GRADE}>
+        <div key={l.r} className={GRADE} style={modelo(colunas.length)}>
           <div className={rotulo + " rounded-md bg-linha text-navy"}>{l.r}</div>
           {colunas.map((c) => (
             <div key={c.chave} className={celula}>
@@ -365,7 +379,9 @@ function Par({ r, v, className = "" }: { r: string; v: React.ReactNode; classNam
   );
 }
 
-export function Simulador({ hoje, padroes }: { hoje: string; padroes: PadroesSimulador }) {
+export function Simulador({ hoje, padroes, ocultos = SEM_OCULTOS }: { hoje: string; padroes: PadroesSimulador; ocultos?: Ocultos }) {
+  // o que a visão escolhida esconde no painel da esquerda (por item)
+  const mostra = (k: string) => !ocultos.esquerda.includes(k);
   const { grupo: g, cotas, meses, setMeses, faltam, taxaAdm, disponiveis } = useDados();
   const { creditoSel, tipoSel, setTipoSel, tipos, furo: furoGrupo, furoSim: furo, setFuroSim } = useSimulacao();
   const [vagas, setVagas] = useState("17");
@@ -442,7 +458,7 @@ export function Simulador({ hoje, padroes }: { hoje: string; padroes: PadroesSim
         })
       : null;
 
-  const colunas: Coluna[] = (veiculo ? COLUNAS_VEICULO : COLUNAS).map((c) => {
+  const colunas: Coluna[] = (veiculo ? COLUNAS_VEICULO : COLUNAS).filter((c) => !ocultos.colunas.includes(c.tipo)).map((c) => {
     const m = porTipo.get(c.tipo);
     const oferecido = c.tipo === "SOR" || Boolean(m);
     const bloqueio =
@@ -478,7 +494,7 @@ export function Simulador({ hoje, padroes }: { hoje: string; padroes: PadroesSim
   });
 
   return (
-    <section aria-label={`Simulador do grupo ${g.numero}`} className="grid items-start gap-4 lg:grid-cols-[19rem_minmax(0,1fr)]">
+    <section id="simulador-captura" aria-label={`Simulador do grupo ${g.numero}`} className="grid items-start gap-4 bg-creme lg:grid-cols-[19rem_minmax(0,1fr)]">
       <aside aria-label="Parâmetros da simulação" className="flex flex-col gap-2.5 rounded-2xl border border-borda bg-white p-4 lg:sticky lg:top-[7.5rem]">
         {/* crédito, cotas e tipo de parcela são escolhidos no cabeçalho do grupo */}
         <Bloco titulo="Crédito contratado" junto>
@@ -628,18 +644,20 @@ export function Simulador({ hoje, padroes }: { hoje: string; padroes: PadroesSim
           )}
         </Bloco>
 
-        <Bloco titulo="Informações complementares">
-          <Par r="Fidelidade em" v={fidelidadeMeses ? `${fidelidadeMeses} meses` : "—"} />
-          <Par r={veiculo ? "Taxa + fundo mensal" : "Taxa de adm. mensal"} v={taxaMensal === null ? "—" : p2(taxaMensal)} />
-          <Par r={veiculo ? "Categoria (crédito + taxas)" : "Parcela para lance"} v={base ? reais2(veiculo ? base.categoria : base.parcelaLance) : "—"} />
-        </Bloco>
+        {(mostra("fid") || mostra("taxa") || mostra(veiculo ? "categoria" : "parcLance")) && (
+          <Bloco titulo="Informações complementares">
+            {mostra("fid") && <Par r="Fidelidade em" v={fidelidadeMeses ? `${fidelidadeMeses} meses` : "—"} />}
+            {mostra("taxa") && <Par r={veiculo ? "Taxa + fundo mensal" : "Taxa de adm. mensal"} v={taxaMensal === null ? "—" : p2(taxaMensal)} />}
+            {mostra(veiculo ? "categoria" : "parcLance") && <Par r={veiculo ? "Categoria (crédito + taxas)" : "Parcela para lance"} v={base ? reais2(veiculo ? base.categoria : base.parcelaLance) : "—"} />}
+          </Bloco>
+        )}
 
         {/* mesmo desenho de Informações complementares: rótulo à esquerda, valor à direita; campos só com o risco embaixo */}
-        <Bloco titulo="Proposta">
-          <Linha r="Vagas" htmlFor="vagas-grupo">
+        {(mostra("vagas") || mostra("validade") || mostra("indice") || mostra("seguro")) && <Bloco titulo="Proposta">
+          {mostra("vagas") && <Linha r="Vagas" htmlFor="vagas-grupo">
             <input id="vagas-grupo" className={RISCO + " w-16 text-[#c62828]"} inputMode="numeric" value={vagas} onChange={(e) => setVagas(e.target.value.replace(/\D/g, "").slice(0, 4))} />
-          </Linha>
-          <Linha r="Validade" htmlFor="validade-grupo">
+          </Linha>}
+          {mostra("validade") && <><Linha r="Validade" htmlFor="validade-grupo">
             <input
               id="validade-grupo"
               type="date"
@@ -672,8 +690,8 @@ export function Simulador({ hoje, padroes }: { hoje: string; padroes: PadroesSim
             ) : diasValidade > LIMITE_VALIDADE_DIAS ? (
               <span className="text-alerta">Atenção: validade acima de {LIMITE_VALIDADE_DIAS} dias (daqui a {diasValidade}).</span>
             ) : null}
-          </div>
-          <Linha
+          </div></>}
+          {mostra("indice") && <Linha
             r={indice.nome}
             interruptor={<Interruptor ligado={inccLigado} rotulo={`Considerar o ${indice.nome} (desligado = 0%)`} aoAlternar={() => setInccLigado((v) => !v)} />}
           >
@@ -694,8 +712,8 @@ export function Simulador({ hoje, padroes }: { hoje: string; padroes: PadroesSim
               />
               <span className="font-bold">%</span>
             </span>
-          </Linha>
-          <Linha r="Seguro" interruptor={<Interruptor ligado={seguroLigado} rotulo="Considerar o seguro (desligado = 0%)" aoAlternar={() => setSeguroLigado((v) => !v)} />}>
+          </Linha>}
+          {mostra("seguro") && <Linha r="Seguro" interruptor={<Interruptor ligado={seguroLigado} rotulo="Considerar o seguro (desligado = 0%)" aoAlternar={() => setSeguroLigado((v) => !v)} />}>
             <span className="flex items-baseline gap-1">
               <input
                 id="seguro-grupo"
@@ -713,12 +731,12 @@ export function Simulador({ hoje, padroes }: { hoje: string; padroes: PadroesSim
               />
               <span className="font-bold">%</span>
             </span>
-          </Linha>
-        </Bloco>
+          </Linha>}
+        </Bloco>}
       </aside>
 
       <div className="min-w-0 overflow-x-auto pb-2">
-        <Grade colunas={colunas} aoMudarQtd={mudarQtd} />
+        {colunas.length ? <Grade colunas={colunas} aoMudarQtd={mudarQtd} ocultos={ocultos} /> : <p className="rounded-2xl border border-dashed border-borda-campo bg-white px-4 py-6 text-center text-sm text-tinta">Nenhuma coluna marcada nesta visão. Abra Personalizar tela e marque ao menos uma.</p>}
       </div>
     </section>
   );

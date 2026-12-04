@@ -2,6 +2,15 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0154",
+    data: "04/12/2026",
+    itens: [
+      "Simulador, Visões: até 8 visões por família (Visão 1…8), em abas ao lado de Simulador, que continua fixo e completo. A descrição que você digitou aparece ao passar o mouse na aba. + Nova visão copia a visão em que você está.",
+      "Personalizar tela: para cada visão, liga e desliga as colunas (Sorteio e lances), as informações do cabeçalho de cada coluna (quantidade do lance, concorrência, % próprio e texto), as linhas e, item por item, o painel da esquerda (Fidelidade em, taxa mensal, parcela para lance ou categoria, vagas, validade, índice e seguro). Dá para renomear, descrever e remover a visão. Cada pessoa vê só as suas, por família (imóveis e veículos; serviços e outros bens quando tiverem simulador). Item novo do simulador nasce ligado nas visões existentes.",
+      "Exportar imagem: gera a imagem do simulador exatamente como está na tela, com prévia. Você escolhe Baixar, Copiar imagem (para colar no WhatsApp Web) ou Fechar; nada é baixado sozinho.",
+    ],
+  },
+  {
     numero: "0153",
     data: "04/12/2026",
     itens: [
