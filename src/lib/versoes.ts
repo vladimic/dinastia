@@ -2,6 +2,13 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0151",
+    data: "04/12/2026",
+    itens: [
+      "Simulador, tipo de parcela: o botão selecionado deixou de ser laranja e passou a ser o mesmo verde do cabeçalho, mas cheio (fundo verde escuro e texto branco). Disponível continua verde claro e indisponível cinza, igual ao cabeçalho do grupo. Acaba a confusão entre o laranja de selecionado e o verde de disponível.",
+    ],
+  },
+  {
     numero: "0150",
     data: "27/11/2026",
     itens: [

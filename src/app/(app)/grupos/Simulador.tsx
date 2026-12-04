@@ -515,7 +515,7 @@ export function Simulador({ hoje, padroes }: { hoje: string; padroes: PadroesSim
                         (!possivel
                           ? "cursor-not-allowed border-borda bg-linha text-tinta/50"
                           : marcado
-                            ? "border-laranja bg-laranja-claro text-navy"
+                            ? "border-ok bg-ok text-white shadow-[0_0_0_2px_var(--color-ok-fundo)]" // selecionado: o mesmo verde, cheio
                             : "border-[#b8dcc0] bg-ok-fundo text-ok hover:border-ok")
                       }
                     >
