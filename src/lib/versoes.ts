@@ -2,6 +2,13 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0152",
+    data: "04/12/2026",
+    itens: [
+      "Tipo de parcela sem verde: oferecido pelo grupo em preto (fundo branco), não oferecido em cinza, no cabeçalho do grupo, em Dados do grupo e no simulador. No simulador, o tipo selecionado volta a ser laranja. Desfaz a mudança da versão 0151 (verde cheio no selecionado).",
+    ],
+  },
+  {
     numero: "0151",
     data: "04/12/2026",
     itens: [
