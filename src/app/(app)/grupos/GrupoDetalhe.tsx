@@ -493,9 +493,7 @@ function Resumo() {
       </div>
       <div className={item}>
         <span className={rotulo}>Furo</span>
-        <span className={"w-fit rounded-md border px-2 py-0.5 text-[12px] font-bold " + (furo ? "border-[#b8dcc0] bg-ok-fundo text-ok" : "border-borda bg-linha text-tinta")}>
-          {furo ? "Sim" : "Não"}
-        </span>
+        <span className={valor}>{furo ? "Sim" : "Não"}</span>
       </div>
     </section>
   );
