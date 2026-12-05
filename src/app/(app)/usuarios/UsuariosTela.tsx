@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Modal } from "@/components/ExportarArquivo";
 import { cpfValido, formatarCpf, formatarTelefone, soDigitos } from "@/lib/pessoa";
-import { excluirUsuario, salvarUsuario, type Resultado } from "./actions";
+import { excluirUsuario, restaurarCoresUsuario, salvarUsuario, type Resultado } from "./actions";
 
 export type Linha = {
   cpf: string;
@@ -13,6 +13,8 @@ export type Linha = {
   telefone: string;
   administrador: boolean;
   login: boolean;
+  /** a pessoa personalizou as próprias cores */
+  comCores: boolean;
 };
 
 type Form = { cpf: string; email: string; nome_completo: string; telefone: string; administrador: boolean; senha: string };
@@ -119,6 +121,17 @@ export function UsuariosTela({ linhas, meuCpf, podeCriarLogin }: { linhas: Linha
                 </td>
                 <td className="px-4 py-2.5">
                   <div className="flex justify-end gap-2">
+                    {u.comCores && (
+                      <button
+                        type="button"
+                        title="Volta as cores desta pessoa para o padrão da empresa"
+                        disabled={pendente}
+                        onClick={() => iniciar(async () => resposta(await restaurarCoresUsuario(u.cpf), () => {}))}
+                        className={BTN + " border border-borda-campo text-tinta hover:bg-linha"}
+                      >
+                        Restaurar cores
+                      </button>
+                    )}
                     <button type="button" onClick={() => abrir(u)} className={BTN + " bg-navy text-white hover:brightness-110"}>
                       Editar
                     </button>
@@ -212,7 +225,7 @@ export function UsuariosTela({ linhas, meuCpf, podeCriarLogin }: { linhas: Linha
               </label>
             )}
             {erro && (
-              <p role="alert" className="rounded-lg bg-[#fbe4e4] px-3 py-2 text-sm font-semibold text-[#9b1c1c]">
+              <p role="alert" className="rounded-lg bg-erro-fundo px-3 py-2 text-sm font-semibold text-erro">
                 {erro}
               </p>
             )}
@@ -234,7 +247,7 @@ export function UsuariosTela({ linhas, meuCpf, podeCriarLogin }: { linhas: Linha
             Excluir <strong>{excluindo.nome_completo}</strong> ({excluindo.email})? Essa pessoa perde o acesso ao Dinastia.
           </p>
           {erro && (
-            <p role="alert" className="rounded-lg bg-[#fbe4e4] px-3 py-2 text-sm font-semibold text-[#9b1c1c]">
+            <p role="alert" className="rounded-lg bg-erro-fundo px-3 py-2 text-sm font-semibold text-erro">
               {erro}
             </p>
           )}
@@ -242,7 +255,7 @@ export function UsuariosTela({ linhas, meuCpf, podeCriarLogin }: { linhas: Linha
             <button type="button" onClick={() => setExcluindo(null)} className="min-h-11 rounded-[10px] border border-borda-campo px-4 text-sm font-semibold text-tinta hover:bg-linha">
               Cancelar
             </button>
-            <button type="button" onClick={excluir} disabled={pendente} className="min-h-11 rounded-[10px] bg-[#9b1c1c] px-5 text-sm font-bold text-white hover:brightness-110 disabled:opacity-60">
+            <button type="button" onClick={excluir} disabled={pendente} className="min-h-11 rounded-[10px] bg-erro px-5 text-sm font-bold text-white hover:brightness-110 disabled:opacity-60">
               {pendente ? "Excluindo…" : "Excluir"}
             </button>
           </div>

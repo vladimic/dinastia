@@ -90,14 +90,14 @@ export function Sidebar({ rodape, admin = false }: { rodape: ReactNode; admin?: 
     <nav
       data-menu-lateral
       aria-label="Menu principal"
-      className="flex max-w-full flex-[1_1_248px] flex-col gap-6 bg-navy px-[18px] py-7 text-[#e9e6f5] lg:max-w-[260px]"
+      className="flex max-w-full flex-[1_1_248px] flex-col gap-6 bg-navy px-[18px] py-7 text-menu-texto lg:max-w-[260px]"
     >
       <Suspense fallback={null}>
         <Rastreador aoMudar={lembrar} />
       </Suspense>
       <div className="flex flex-col gap-1 px-2.5">
         <div className="font-display text-[34px] font-bold leading-none tracking-wide text-ouro">Dinastia</div>
-        <div className="text-[11px] uppercase tracking-[0.14em] text-[#b9b3d6]">Estruturação de Patrimônio</div>
+        <div className="text-[11px] uppercase tracking-[0.14em] text-menu-suave">Estruturação de Patrimônio</div>
         <div className="mt-3.5 h-px bg-ouro/50" />
       </div>
 
@@ -113,7 +113,7 @@ export function Sidebar({ rodape, admin = false }: { rodape: ReactNode; admin?: 
                 <span
                   key={item.href}
                   title="Em breve"
-                  className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-[#e9e6f5]/55"
+                  className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-menu-texto/55"
                 >
                   {item.label}
                 </span>
@@ -128,7 +128,7 @@ export function Sidebar({ rodape, admin = false }: { rodape: ReactNode; admin?: 
                   "rounded-lg px-3 py-2 text-sm " +
                   (ativo
                     ? "bg-navy-2 font-semibold text-white shadow-[inset_3px_0_0_var(--color-laranja)]"
-                    : "text-[#e9e6f5] hover:bg-navy-2")
+                    : "text-menu-texto hover:bg-navy-2")
                 }
               >
                 {item.label}

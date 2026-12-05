@@ -103,7 +103,7 @@ function Tela({ familiaInicial, familias, aoFechar }: { familiaInicial: string; 
           </nav>
         </div>
         <div className="flex items-center gap-3">
-          <span role="status" aria-live="polite" className={"text-[12px] font-semibold " + (falha ? "text-[#9b1c1c]" : "text-tinta")}>
+          <span role="status" aria-live="polite" className={"text-[12px] font-semibold " + (falha ? "text-erro" : "text-tinta")}>
             {falha || (pendentes > 0 ? "Salvando…" : estado.tipo === "pronto" ? "Tudo salvo" : "")}
           </span>
           <button
@@ -118,7 +118,7 @@ function Tela({ familiaInicial, familias, aoFechar }: { familiaInicial: string; 
       </header>
       {estado.tipo === "carregando" && <p className="px-6 py-6 text-sm text-tinta">Carregando os grupos…</p>}
       {estado.tipo === "erro" && (
-        <p role="alert" className="px-6 py-6 text-sm font-semibold text-[#9b1c1c]">
+        <p role="alert" className="px-6 py-6 text-sm font-semibold text-erro">
           {estado.msg}
         </p>
       )}
@@ -232,12 +232,12 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
                 {semFuro &&
                   QTD_REDUZIDAS.map((q) => (
                     <td key={q} className={CEL + " bg-white text-center group-hover:bg-lavanda"} aria-label={`Grupo ${l.numero}: ${q} parcelas reduzidas ${(l.fases ?? []).includes(q) ? "sim" : "não"}`}>
-                      <i aria-hidden="true" className={"inline-block h-2.5 w-2.5 rounded-full " + ((l.fases ?? []).includes(q) ? "bg-ok" : "bg-[#cfcbe0]")} />
+                      <i aria-hidden="true" className={"inline-block h-2.5 w-2.5 rounded-full " + ((l.fases ?? []).includes(q) ? "bg-ok" : "bg-chave-off")} />
                     </td>
                   ))}
                 {semFuro && (
                   <td className={CEL + " bg-white text-center group-hover:bg-lavanda"} aria-label={`Grupo ${l.numero}: reduzida até a contemplação ${temAC(paraItem(l, dados.tipos)) ? "sim" : "não"}`}>
-                    <i aria-hidden="true" className={"inline-block h-2.5 w-2.5 rounded-full " + (temAC(paraItem(l, dados.tipos)) ? "bg-ok" : "bg-[#cfcbe0]")} />
+                    <i aria-hidden="true" className={"inline-block h-2.5 w-2.5 rounded-full " + (temAC(paraItem(l, dados.tipos)) ? "bg-ok" : "bg-chave-off")} />
                   </td>
                 )}
                 {!semFuro && <td className={CEL + " bg-white text-center group-hover:bg-lavanda"}>
@@ -273,7 +273,7 @@ function Chave({ ligada, rotulo, aoAlternar }: { ligada: boolean; rotulo: string
       aria-checked={ligada}
       aria-label={rotulo}
       onClick={aoAlternar}
-      className={"relative h-5 w-9 shrink-0 rounded-full transition-colors " + (ligada ? "bg-ok" : "bg-[#cfcbe0]")}
+      className={"relative h-5 w-9 shrink-0 rounded-full transition-colors " + (ligada ? "bg-ok" : "bg-chave-off")}
     >
       <span className={"absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all " + (ligada ? "left-[18px]" : "left-0.5")} />
     </button>

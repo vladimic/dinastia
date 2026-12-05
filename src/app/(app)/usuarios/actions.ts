@@ -150,3 +150,13 @@ export async function excluirUsuario(cpfBruto: string): Promise<Resultado> {
   revalidatePath("/usuarios");
   return { ok: true, aviso };
 }
+
+/** Volta as cores de uma pessoa para o padrão da empresa (ela segue o padrão até personalizar de novo). */
+export async function restaurarCoresUsuario(cpfBruto: string): Promise<Resultado> {
+  if (!(await ehAdministrador())) return SEM_PERMISSAO;
+  const supabase = await createClient();
+  const { error } = await supabase.from("usuario").update({ tema: null }).eq("cpf", soDigitos(cpfBruto ?? ""));
+  if (error) return falha(traduzir(error));
+  revalidatePath("/usuarios");
+  return { ok: true, aviso: "Cores restauradas para o padrão da empresa." };
+}

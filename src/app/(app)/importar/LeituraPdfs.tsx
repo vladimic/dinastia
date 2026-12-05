@@ -185,18 +185,18 @@ export function LeituraPdfs({ rotulo, caminho, chave }: { rotulo: string; caminh
         </div>
       )}
       {erro && (
-        <p role="alert" className="text-xs font-semibold text-[#9b1c1c]">
+        <p role="alert" className="text-xs font-semibold text-erro">
           {erro}
         </p>
       )}
       {resumo && resumo.ilegiveis.length > 0 && (
-        <p role="alert" className="text-xs font-semibold text-[#9b1c1c]">
+        <p role="alert" className="text-xs font-semibold text-erro">
           {resumo.ilegiveis.length} não puderam ser abertos pelo navegador (no iCloud, baixe os arquivos antes): {resumo.ilegiveis.slice(0, 5).join(", ")}
           {resumo.ilegiveis.length > 5 ? "…" : ""}
         </p>
       )}
       {resumo && resumo.desconsiderados.length > 0 && (
-        <div role="alert" className="rounded-lg bg-[#fbe4e4] px-3 py-2 text-xs text-[#9b1c1c]">
+        <div role="alert" className="rounded-lg bg-erro-fundo px-3 py-2 text-xs text-erro">
           <strong>
             {resumo.desconsiderados.length} {resumo.desconsiderados.length === 1 ? "PDF foi desconsiderado" : "PDFs foram desconsiderados"} (o leitor não reconheceu o formato):
           </strong>

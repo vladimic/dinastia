@@ -2,6 +2,16 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0158",
+    data: "05/12/2026",
+    itens: [
+      "Cores do aplicativo: cada usuário escolhe as suas 4 cores-mãe (Principal, Destaque, Apoio e Fundo) em Minhas cores (menu do usuário); todas as outras cores são calculadas a partir delas, com aviso de legibilidade e bloqueio só do pior caso. Botões prontos: Padrão da empresa, Cores de hoje e Grafite e areia.",
+      "Parâmetros globais: novo quadro Cores padrão da empresa (só o administrador altera). Quem nunca personalizou segue o padrão da empresa, inclusive usuário novo; se o padrão mudar, essas pessoas mudam junto. Na tela Usuários, o administrador pode Restaurar cores de alguém.",
+      "Colunas das modalidades no simulador passam a usar variações da paleta do usuário (a sequência de contemplação e o cadastro de Modalidades seguem as cores do banco). Erro, aviso e ok, Excel e PDF da Tabela Resumo não mudam. Com as cores de hoje a tela fica idêntica; as cores soltas do código ganharam nomes e as sombras ficaram neutras.",
+      "Backup e Excel: o padrão da empresa e as cores de cada usuário entram no backup (e voltam ao restaurar) e na exportação para Excel.",
+    ],
+  },
+  {
     numero: "0157",
     data: "05/12/2026",
     itens: [

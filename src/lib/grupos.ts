@@ -268,7 +268,7 @@ export async function carregarGrupo(numero: number) {
   const enriquecer = (codigo: string, desde: number | null = null) => ({
     codigo,
     nome: tipos.get(codigo)?.nome ?? codigo,
-    cor: tipos.get(codigo)?.cor ?? "#5b5680",
+    cor: tipos.get(codigo)?.cor ?? "var(--color-tinta)",
     desde,
   });
   // uma linha por grupo (sorteios, cancelada e fidelidade viram notas); se as faixas diferem por outro

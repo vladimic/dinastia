@@ -7,6 +7,8 @@ import { ehAdministrador } from "@/lib/usuario";
 import { pct } from "@/lib/formato";
 import { padroesDeLinha, type TipoColuna } from "@/lib/simulacao";
 import { CampoPasta } from "./CampoPasta";
+import { EditorCores } from "@/components/EditorCores";
+import { TEMA_ATUAL, lerTema } from "@/lib/tema";
 import { salvarParametros } from "./actions";
 
 export const metadata: Metadata = { title: "Parâmetros globais · Dinastia" };
@@ -49,6 +51,8 @@ async function Formulario({ searchParams }: { searchParams: PageProps<"/parametr
     "6": "Os textos do simulador não podem ficar vazios (título até 60 e texto até 80 caracteres).",
     "7": "Prazos de contemplação inválidos. Informe 7 prazos diferentes, números inteiros de 1 a 999.",
     "8": "Pasta dos PDFs muito longa (até 500 caracteres).",
+    "9": "Cores inválidas. Use o seletor de cada cor.",
+    "10": "Cores padrão: o texto principal não fica legível sobre o fundo, ou a cor Principal não é escura o bastante para o menu. Escolha outras cores.",
   };
 
   return (
@@ -59,7 +63,7 @@ async function Formulario({ searchParams }: { searchParams: PageProps<"/parametr
         </p>
       )}
       {MENSAGENS[erro] && (
-        <p role="alert" className="max-w-[60rem] rounded-lg bg-[#fbe4e4] px-3 py-2 text-sm font-semibold text-[#9b1c1c]">
+        <p role="alert" className="max-w-[60rem] rounded-lg bg-erro-fundo px-3 py-2 text-sm font-semibold text-erro">
           {MENSAGENS[erro]}
         </p>
       )}
@@ -72,6 +76,10 @@ async function Formulario({ searchParams }: { searchParams: PageProps<"/parametr
               % do crédito ao mês (todos os grupos)
               <input className="campo-sm" name="seguro_padrao_pct" inputMode="decimal" defaultValue={pct(data?.seguro_padrao_pct, 4)} required />
             </label>
+          </Cartao>
+
+          <Cartao titulo="Cores padrão da empresa">
+            <EditorCores inicial={lerTema(data?.tema) ?? TEMA_ATUAL} padrao={TEMA_ATUAL} rotuloPadrao="Cores de hoje" prefixoCampo="tema_" />
           </Cartao>
 
           <Cartao titulo="Textos sob o prazo restante (simulador)">

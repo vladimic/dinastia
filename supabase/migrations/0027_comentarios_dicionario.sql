@@ -23,6 +23,7 @@ comment on column public.parametros_gerais.rodape_textos is 'Título e texto sob
 comment on column public.parametros_gerais.contemplacao_prazos is 'Imóveis: os 7 prazos (em meses) que aparecem como atalhos no campo “Contemplação em” do simulador.';
 comment on column public.parametros_gerais.contemplacao_meses_veic is 'Veículos: mês de contemplação com que o simulador abre.';
 comment on column public.parametros_gerais.contemplacao_prazos_veic is 'Veículos: os 7 prazos (em meses) que aparecem como atalhos no campo “Contemplação em” do simulador.';
+comment on column public.parametros_gerais.tema is 'Cores padrão da empresa: {p: principal, d: destaque, a: apoio, f: fundo} em #rrggbb. Vazio = as cores de hoje. Só o administrador altera; quem não personalizou as suas segue estas.';
 comment on column public.parametros_gerais.pasta_pdf_imoveis is 'Pasta padrão dos PDFs das tabelas de Imóveis (referência para a importação).';
 comment on column public.parametros_gerais.pasta_pdf_veiculos is 'Pasta padrão dos PDFs das tabelas de Veículos.';
 comment on column public.parametros_gerais.pasta_pdf_servicos is 'Pasta padrão dos PDFs das tabelas de Serviços.';
@@ -165,6 +166,7 @@ comment on column public.usuario.email is 'E-mail do login (minúsculo, único).
 comment on column public.usuario.nome_completo is 'Nome completo.';
 comment on column public.usuario.telefone is 'Telefone com DDD, só dígitos.';
 comment on column public.usuario.administrador is 'Administrador pode alterar cadastros, grupos, importar PDFs e gerenciar usuários. O sistema nunca fica sem administrador.';
+comment on column public.usuario.tema is 'Cores do usuário ({p, d, a, f} em #rrggbb). Vazio = segue o padrão da empresa (parametros_gerais.tema). Tela: menu do usuário › Minhas cores.';
 comment on column public.usuario.criado_em is 'Quando a linha foi criada (automático).';
 comment on column public.usuario.atualizado_em is 'Última alteração da linha (automático).';
 comment on table public.usuario_autorizado is 'OBSOLETA: lista antiga de e-mails autorizados, substituída por usuario na migração 0023. Sem uso.';

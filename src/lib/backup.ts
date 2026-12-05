@@ -43,7 +43,7 @@ async function todas(supabase: SupabaseClient, tabela: string, select = "*", ord
 }
 
 export async function exportarBackup(supabase: SupabaseClient, email: string) {
-  const [parametros, indices, tiposContemplacao, tiposParcela, grupos, versoes, visoes] = await Promise.all([
+  const [parametros, indices, tiposContemplacao, tiposParcela, grupos, versoes, visoes, temasUsuarios] = await Promise.all([
     todas(supabase, "parametros_gerais"),
     todas(supabase, "indice_correcao", "*", "sigla"),
     todas(supabase, "tipo_contemplacao", "*", "codigo"),
@@ -64,7 +64,10 @@ export async function exportarBackup(supabase: SupabaseClient, email: string) {
     ),
     // visões do simulador de todos os usuários (o administrador as lê; só ele exporta)
     todas(supabase, "visao_simulador", "usuario_email, familia, posicao, nome, descricao, ocultos", "usuario_email"),
+    // cores de cada usuário (só as personalizadas; o administrador lê todas)
+    todas(supabase, "usuario", "email, tema", "email"),
   ]);
+  const temas = temasUsuarios.filter((u) => u.tema !== null && u.tema !== undefined);
 
   return {
     app: "dinastia",
@@ -79,8 +82,9 @@ export async function exportarBackup(supabase: SupabaseClient, email: string) {
       tipos_contemplacao: tiposContemplacao.length,
       tipos_parcela: tiposParcela.length,
       visoes: visoes.length,
+      temas: temas.length,
     },
-    dados: { parametros, indices, tiposContemplacao, tiposParcela, grupos, versoes, visoes },
+    dados: { parametros, indices, tiposContemplacao, tiposParcela, grupos, versoes, visoes, temas },
   };
 }
 
@@ -92,6 +96,7 @@ export type ResultadoRestauracao = {
   gruposAtualizados: number;
   cadastrosAtualizados: number;
   visoesRestauradas: number;
+  temasRestaurados: number;
   erros: string[];
 };
 
@@ -126,6 +131,7 @@ export async function restaurarBackup(supabase: SupabaseClient, b: Backup, email
     gruposAtualizados: 0,
     cadastrosAtualizados: 0,
     visoesRestauradas: 0,
+    temasRestaurados: 0,
     erros: [],
   };
   const d = b.dados;
@@ -243,6 +249,14 @@ export async function restaurarBackup(supabase: SupabaseClient, b: Backup, email
     const { error } = await supabase.from("visao_simulador").upsert(lote, { onConflict: "usuario_email,familia,posicao" });
     if (error) r.erros.push(`visões do simulador: ${error.message}`);
     else r.visoesRestauradas += lote.length;
+  }
+
+  // 5) cores de cada usuário (backups antigos não as trazem; só vale para quem já está cadastrado)
+  const temas = Array.isArray((d as { temas?: unknown }).temas) ? (d as { temas: Linha[] }).temas : [];
+  for (const t of temas) {
+    const { error, count } = await supabase.from("usuario").update({ tema: t.tema }, { count: "exact" }).eq("email", String(t.email ?? "").toLowerCase());
+    if (error) r.erros.push(`cores de ${String(t.email)}: ${error.message}`);
+    else if (count) r.temasRestaurados++;
   }
 
   return r;

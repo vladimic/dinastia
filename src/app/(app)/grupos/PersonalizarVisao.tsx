@@ -69,10 +69,10 @@ export function PersonalizarVisao({ visao, familia, aoMudar, aoRemover, aoFechar
 
   return (
     <>
-      <aside role="dialog" aria-label="Personalizar tela" className="fixed inset-y-0 right-0 z-40 flex w-[min(24rem,100%)] flex-col gap-4 overflow-y-auto border-l border-borda-campo bg-white p-4 shadow-[-18px_0_40px_rgba(13,5,64,0.18)]">
+      <aside role="dialog" aria-label="Personalizar tela" className="fixed inset-y-0 right-0 z-40 flex w-[min(24rem,100%)] flex-col gap-4 overflow-y-auto border-l border-borda-campo bg-white p-4 shadow-[-18px_0_40px_rgba(10,10,20,0.18)]">
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="text-base font-bold">Personalizar tela</h2>
-          <span role="status" aria-live="polite" className={"text-[11px] font-semibold " + (estado === "salvo" ? "text-ok" : estado === "salvando" || estado === "ocioso" ? "text-tinta" : "text-[#9b1c1c]")}>
+          <span role="status" aria-live="polite" className={"text-[11px] font-semibold " + (estado === "salvo" ? "text-ok" : estado === "salvando" || estado === "ocioso" ? "text-tinta" : "text-erro")}>
             {estado === "salvando" ? "Salvando…" : estado === "salvo" ? "Salvo ✓" : estado === "ocioso" ? "" : estado}
           </span>
         </div>
@@ -108,7 +108,7 @@ export function PersonalizarVisao({ visao, familia, aoMudar, aoRemover, aoFechar
             </legend>
             {reg[g].map((i) => (
               <label key={i.k} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] hover:bg-linha">
-                <input type="checkbox" className="h-4 w-4 shrink-0 accent-[#ff751f]" checked={!rascunho.ocultos[g].includes(i.k)} onChange={(e) => alternar(g, i.k, e.target.checked)} />
+                <input type="checkbox" className="h-4 w-4 shrink-0 accent-laranja" checked={!rascunho.ocultos[g].includes(i.k)} onChange={(e) => alternar(g, i.k, e.target.checked)} />
                 {i.cor && <i aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: i.cor }} />}
                 {i.n}
               </label>
@@ -121,7 +121,7 @@ export function PersonalizarVisao({ visao, familia, aoMudar, aoRemover, aoFechar
           {confirmaRemover ? (
             <div className="flex items-center gap-2 text-[13px]">
               <span className="flex-1 font-semibold">Remover esta visão?</span>
-              <button type="button" className="min-h-9 rounded-[10px] bg-[#9b1c1c] px-3 text-xs font-bold text-white hover:brightness-110" onClick={aoRemover}>
+              <button type="button" className="min-h-9 rounded-[10px] bg-erro px-3 text-xs font-bold text-white hover:brightness-110" onClick={aoRemover}>
                 Sim, remover
               </button>
               <button type="button" className="min-h-9 rounded-[10px] border border-borda-campo px-3 text-xs font-bold text-tinta hover:bg-linha" onClick={() => setConfirmaRemover(false)}>

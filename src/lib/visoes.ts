@@ -38,7 +38,8 @@ const CABECALHO: ItemVisao[] = [
   { k: "rodape", n: "Texto abaixo da coluna" },
 ];
 
-const COR = { SOR: "#8cc063", FIX: "#6f93d6", LIM: "#f0a06b", LIV: "#ee7a7a", FID: "#ee8fee" };
+// bolinhas do painel Personalizar tela: as mesmas variáveis das colunas do simulador
+const COR = { SOR: "var(--m-sor)", FIX: "var(--m-fix)", LIM: "var(--m-lim)", LIV: "var(--m-liv)", FID: "var(--m-fid)" };
 
 /** Famílias que já têm simulador. Serviços e Outros Bens entram aqui quando o simulador deles existir. */
 export const REGISTRO: Record<string, Record<GrupoVisao, ItemVisao[]>> = {

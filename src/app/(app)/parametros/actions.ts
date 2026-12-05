@@ -6,6 +6,7 @@ import { PASTAS_PDF } from "@/lib/pastasPdf";
 import { ehAdministrador } from "@/lib/usuario";
 import { lerPct } from "@/lib/formato";
 import { RODAPE_PADRAO, type TipoColuna } from "@/lib/simulacao";
+import { TEMA_ATUAL, erroDoTema, lerTema, mesmoTema } from "@/lib/tema";
 
 const inteiro = (v: FormDataEntryValue | null) => {
   const n = Number(String(v ?? "").replace(/\D/g, ""));
@@ -63,6 +64,11 @@ export async function salvarParametros(formData: FormData) {
     rodape[k] = { titulo, texto };
   }
 
+  // cores padrão da empresa: as de hoje ficam como vazio
+  const tema = lerTema({ p: formData.get("tema_p"), d: formData.get("tema_d"), a: formData.get("tema_a"), f: formData.get("tema_f") });
+  if (!tema) redirect("/parametros?erro=9");
+  if (erroDoTema(tema)) redirect("/parametros?erro=10");
+
   const pastas: Record<string, string | null> = {};
   for (const { campo } of PASTAS_PDF) {
     const v = String(formData.get(campo) ?? "").replace(/[\r\n]+/g, "").trim();
@@ -89,6 +95,7 @@ export async function salvarParametros(formData: FormData) {
       ...conc,
       ...concVeic,
       rodape_textos: rodape,
+      tema: mesmoTema(tema, TEMA_ATUAL) ? null : tema,
       ...pastas,
     })
     .eq("id", 1);

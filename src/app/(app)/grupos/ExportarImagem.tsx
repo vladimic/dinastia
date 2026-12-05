@@ -56,7 +56,7 @@ export function ExportarImagem({ alvoId, nomeArquivo, aoFechar }: { alvoId: stri
         </div>
         <div className="min-h-0 flex-1 overflow-auto rounded-xl border border-borda bg-creme p-2">
           {erro ? (
-            <p className="p-6 text-sm font-semibold text-[#9b1c1c]">{erro}</p>
+            <p className="p-6 text-sm font-semibold text-erro">{erro}</p>
           ) : url ? (
             // eslint-disable-next-line @next/next/no-img-element -- prévia local de uma imagem gerada na hora (data URL)
             <img src={url} alt="Prévia da imagem do simulador" className="mx-auto h-auto max-w-full" />

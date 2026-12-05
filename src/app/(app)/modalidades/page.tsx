@@ -46,7 +46,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/modalidades">
         </p>
       )}
       {erro && (
-        <p role="alert" className="rounded-lg bg-[#fbe4e4] px-3 py-2 text-sm font-semibold text-[#9b1c1c]">
+        <p role="alert" className="rounded-lg bg-erro-fundo px-3 py-2 text-sm font-semibold text-erro">
           {erro}
         </p>
       )}
