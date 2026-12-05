@@ -493,7 +493,7 @@ function Resumo() {
       </div>
       <div className={item}>
         <span className={rotulo}>Furo</span>
-        <span className={valor}>{furo ? "Sim" : "Não"}</span>
+        <span className="py-0.5 text-[12px] font-bold tabular-nums">{furo ? "Sim" : "Não"}</span>
       </div>
     </section>
   );

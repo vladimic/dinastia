@@ -106,7 +106,7 @@ function Cabecalho({ c, aoMudarQtd, oculto }: { c: Coluna; aoMudarQtd: (v: strin
         <span className="text-[13px] leading-tight font-extrabold">{c.titulo}</span>
       </div>
       {!c.numero ? (
-        !oculto("parcelas") && <span className="mt-auto text-[11px] font-semibold text-tinta">Sem lance</span>
+        null // o sorteio não tem lance: sem texto
       ) : (
         <>
           {!oculto("parcelas") && c.oferecido && c.qtd !== null && (
