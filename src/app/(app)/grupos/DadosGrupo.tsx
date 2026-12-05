@@ -466,11 +466,11 @@ function Tipos() {
           Pagamento com furo
         </span>
         {editando ? (
-          <button type="button" role="switch" aria-checked={furo} aria-labelledby="furo-grupo" onClick={alternarFuro} className={"relative h-5 w-9 rounded-full transition-colors " + (furo ? "bg-ok" : "bg-[#cfcbe0]")}>
+          <button type="button" role="switch" aria-checked={furo} aria-labelledby="furo-grupo" onClick={alternarFuro} className={"relative h-5 w-9 rounded-full transition-colors " + (furo ? "bg-laranja" : "bg-[#cfcbe0]")}>
             <span className={"absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all " + (furo ? "left-[18px]" : "left-0.5")} />
           </button>
         ) : (
-          <span className={"rounded-full px-2.5 py-0.5 text-[12px] font-bold " + (furo ? "bg-ok-fundo text-ok" : "bg-linha text-tinta")}>{furo ? "Sim" : "Não"}</span>
+          <span className="text-[13px] font-bold">{furo ? "Sim" : "Não"}</span>
         )}
       </div>
       )}

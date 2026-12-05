@@ -577,7 +577,7 @@ export function Simulador({ hoje, padroes, ocultos = SEM_OCULTOS }: { hoje: stri
                         ? "cursor-not-allowed border-borda bg-linha text-tinta/50"
                         : marcado
                           ? "border-laranja bg-laranja-claro text-navy"
-                          : "border-[#b8dcc0] bg-ok-fundo text-ok hover:border-ok")
+                          : "border-borda-campo bg-white text-navy hover:border-navy")
                     }
                   >
                     {opcao ? "Sim" : "Não"}

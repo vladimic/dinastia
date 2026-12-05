@@ -79,7 +79,7 @@ export function PersonalizarVisao({ visao, familia, aoMudar, aoRemover, aoFechar
 
         <label className="flex flex-col gap-1 text-[12px] font-bold text-tinta">
           Nome da visão
-          <input className="campo-sm" style={{ textAlign: "left" }} maxLength={22} value={rascunho.nome} onChange={(e) => mudar({ nome: e.target.value })} />
+          <input className="campo-sm" style={{ textAlign: "left", textAlignLast: "left" }} maxLength={22} value={rascunho.nome} onChange={(e) => mudar({ nome: e.target.value })} />
         </label>
         <label className="flex flex-col gap-1 text-[12px] font-bold text-tinta">
           Descrição (aparece ao passar o mouse na aba)

@@ -2,6 +2,14 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0156",
+    data: "05/12/2026",
+    itens: [
+      "Personalizar tela: o nome da visão agora fica mesmo alinhado à esquerda (havia uma regra de alinhamento da última linha dos campos numéricos que mantinha o texto à direita).",
+      "Pagamento com furo sem verde: no simulador, o botão disponível é preto (fundo branco), o selecionado laranja e o indisponível cinza, como nos tipos de parcela. No cabeçalho do grupo e em Dados do grupo, o furo aparece só como Sim ou Não, e a chave de edição do furo é laranja.",
+    ],
+  },
+  {
     numero: "0155",
     data: "05/12/2026",
     itens: [
