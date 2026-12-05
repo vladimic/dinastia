@@ -53,11 +53,12 @@ export function contraste(a: string, b: string) {
 
 /** Cores das modalidades nas colunas do simulador: variações da paleta (o usuário não as altera). */
 export function modalidades(t: Tema) {
-  const base = { sor: misturar(t.f, t.p, 0.45), fix: t.d, lim: misturar(t.d, t.p, 0.35), liv: misturar(t.p, BRANCO, 0.4), fid: t.p };
+  // Sorteio: dourado (Apoio); Fixo: cinza claro; Lance limitado: bronze (Destaque escurecido); Livre: cinza médio; Fidelidade: taupe escuro.
+  const base = { sor: misturar(t.a, t.p, 0.1), fix: misturar(t.f, t.p, 0.2), lim: misturar(t.d, t.p, 0.55), liv: misturar(t.p, BRANCO, 0.4), fid: misturar(t.p, t.d, 0.3) };
   const out: Record<string, string> = {};
   for (const [k, c] of Object.entries(base)) {
     out[`--m-${k}`] = c;
-    out[`--mf-${k}`] = misturar(c, BRANCO, k === "fid" ? 0.88 : 0.78);
+    out[`--mf-${k}`] = misturar(c, BRANCO, k === "fid" ? 0.85 : 0.78);
   }
   return out;
 }

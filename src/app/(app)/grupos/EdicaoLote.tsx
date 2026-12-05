@@ -78,7 +78,7 @@ function Tela({ familiaInicial, familias, aoFechar }: { familiaInicial: string; 
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-borda bg-white px-6 py-3">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <div className="flex flex-col">
-            <span className="text-[11px] text-tinta">Grupos e Tabelas</span>
+            <span className="text-[11px] text-tinta">Consórcio padrão</span>
             <h2 className="text-xl leading-tight font-bold">Edição em lote</h2>
           </div>
           <nav aria-label="Família de produto" className="flex shrink-0 flex-wrap gap-1 rounded-xl border border-borda bg-linha p-1">

@@ -10,7 +10,7 @@ import { SeletorFamilia } from "./SeletorFamilia";
 import { GrupoDetalhe } from "./GrupoDetalhe";
 import { SeletorGrupo } from "./SeletorGrupo";
 
-export const metadata: Metadata = { title: "Grupos e Tabelas · Dinastia" };
+export const metadata: Metadata = { title: "Consórcio padrão · Dinastia" };
 
 export default function GruposPage({ searchParams }: PageProps<"/grupos">) {
   return (

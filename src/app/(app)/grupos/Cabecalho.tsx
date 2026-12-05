@@ -7,8 +7,8 @@ export function Cabecalho({ seletor, familias, lote, familia }: { seletor?: Reac
     <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-borda bg-white px-8 py-2">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <div className="flex flex-col">
-          <div className="text-[11px] text-tinta">Cadastros</div>
-          <h1 className="text-xl leading-tight font-bold">Grupos e Tabelas</h1>
+          <div className="text-[11px] text-tinta">Simuladores</div>
+          <h1 className="text-xl leading-tight font-bold">Consórcio padrão</h1>
         </div>
         {familias}
         {seletor}
