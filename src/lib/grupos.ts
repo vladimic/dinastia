@@ -187,7 +187,7 @@ export async function carregarGrupo(numero: number) {
   // a observação é da tabela grupo (a visão grupo_atual não a traz)
   const { data: obs } = await supabase.from("grupo").select("observacao").eq("numero", numero).maybeSingle();
 
-  const [versao, contagem, cadastroParcelas, cadastroTipos] = await Promise.all([
+  const [versao, contagem, cadastroParcelas, cadastroTipos, pdfGrupo] = await Promise.all([
     supabase
       .from("grupo_assembleia")
       .select(
@@ -204,6 +204,7 @@ export async function carregarGrupo(numero: number) {
     supabase.from("grupo_assembleia").select("id", { count: "exact", head: true }).eq("grupo_numero", numero),
     supabase.from("tipo_parcela").select("codigo, descricao, pct, rotulo").eq("familia", g.familia).order("pct", { ascending: false }),
     supabase.from("tipo_contemplacao").select("codigo, nome, cor").eq("familia", g.familia),
+    supabase.from("grupo_pdf").select("assembleia_numero, nome").eq("grupo_numero", numero).maybeSingle(),
   ]);
   if (versao.error) throw versao.error;
   if (cadastroParcelas.error) throw cadastroParcelas.error;
@@ -301,6 +302,7 @@ export async function carregarGrupo(numero: number) {
     prazo_cota_meses: g.prazo_cota_meses as number,
     creditos: nums(g.creditos).sort((a, b) => a - b),
     observacoes: v.observacoes as string | null,
+    pdf: pdfGrupo.data ? { assembleia: pdfGrupo.data.assembleia_numero as number, nome: pdfGrupo.data.nome as string } : null,
     arquivo: (v.arquivo_importado as unknown as { nome: string } | null)?.nome ?? null,
     aprovado_por: v.aprovado_por as string | null,
     aprovado_em: v.aprovado_em as string | null,

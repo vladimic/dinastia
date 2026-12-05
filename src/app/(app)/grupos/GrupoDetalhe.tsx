@@ -420,7 +420,7 @@ function Resumo() {
             <strong className="text-navy">{faltam}</strong> faltam · {g.prazo_grupo_meses}
           </span>
         </div>
-        <div className="relative h-2 overflow-hidden rounded-full bg-lavanda" role="img" aria-label={`${realizadas} de ${g.prazo_grupo_meses} assembleias realizadas`}>
+        <div className="relative h-2 overflow-hidden rounded-full bg-navy" role="img" aria-label={`${realizadas} de ${g.prazo_grupo_meses} assembleias realizadas`}>
           <div className="absolute inset-y-0 left-0 min-w-1.5 rounded-full bg-laranja" style={{ width: `${Math.min(100, (realizadas / g.prazo_grupo_meses) * 100)}%` }} />
         </div>
       </div>

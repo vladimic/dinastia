@@ -9,6 +9,7 @@ import { ModalidadesContemplacao } from "./ModalidadesContemplacao";
 import { ModalidadesEdicao } from "./ModalidadesEdicao";
 import { SequenciaContemplacao } from "./SequenciaContemplacao";
 import { useDados, type Estado } from "./GrupoDetalhe";
+import { VerPdf } from "./VerPdf";
 
 // Aba "Dados do grupo": tudo o que se sabe do grupo. Com a edição desligada é só leitura;
 // ligada, os mesmos blocos viram campos e cada alteração grava na hora.
@@ -39,6 +40,7 @@ export function DadosGrupo() {
           Modo Edição ligado: cada alteração é gravada assim que você sai do campo. Desligue para voltar à leitura.
         </p>
       )}
+      {g.pdf && <VerPdf numero={g.numero} assembleia={g.pdf.assembleia} nome={g.pdf.nome} />}
       {/* informações · faixa de crédito · tipos de parcela · modalidades (informações e faixa mais estreitas) */}
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)_minmax(0,0.8fr)_minmax(0,1.35fr)]">
         <Informacoes />
