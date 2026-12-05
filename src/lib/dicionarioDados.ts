@@ -258,6 +258,21 @@ export const DICIONARIO: TabelaDic[] = [
     ],
   },
   {
+    tabela: "grupo_pdf",
+    grupo: "Importação de PDFs",
+    descricao: "Último PDF importado de cada grupo (um por grupo). O arquivo fica no armazenamento privado pdfs-grupos (não entra no backup nem no Excel); aqui está só o registro. Aparece em Consórcio padrão › Dados do grupo › Ver PDF.",
+    colunas: [
+      t("grupo_numero", "inteiro", true, "Grupo dono do PDF.", "PK · FK→grupo.numero"),
+      t("assembleia_numero", "inteiro", true, "Assembleia a que o PDF guardado se refere."),
+      t("nome", "texto", true, "Nome original do arquivo."),
+      t("hash_sha256", "texto", true, "Impressão digital (SHA-256) do conteúdo."),
+      t("tamanho_bytes", "inteiro", false, "Tamanho do arquivo."),
+      t("caminho", "texto", true, "Caminho do arquivo no armazenamento."),
+      t("enviado_por", "texto", false, "E-mail do administrador que importou."),
+      t("enviado_em", "data e hora", true, "Quando o PDF foi guardado."),
+    ],
+  },
+  {
     tabela: "lista_grupos",
     grupo: "Grupos e assembleias",
     descricao: "Lista de grupos de cada família (a do seletor em Grupos e Tabelas), guardada pronta para a tela abrir rápido. Derivada das demais tabelas: é refeita ao aplicar a importação e ao editar um grupo.",
@@ -322,6 +337,7 @@ export const RELACIONAMENTOS: Relacionamento[] = [
   { origem: "grupo_sequencia", colunaOrigem: "faixa_id", destino: "grupo_sequencia_faixa", colunaDestino: "id", apagar: "apaga junto", significado: "Itens (ordem) de cada faixa." },
   { origem: "grupo_sequencia", colunaOrigem: "tipo", destino: "tipo_contemplacao", colunaDestino: "codigo", apagar: "bloqueia", significado: "Modalidade do item da sequência." },
   { origem: "importacao_faltante", colunaOrigem: "grupo_numero", destino: "grupo", colunaDestino: "numero", apagar: "apaga junto", significado: "Grupo que ficou aguardando PDF na leitura." },
+  { origem: "grupo_pdf", colunaOrigem: "grupo_numero", destino: "grupo", colunaDestino: "numero", apagar: "apaga junto", significado: "Grupo dono do PDF guardado." },
   { origem: "importacao_diferenca", colunaOrigem: "item_id", destino: "importacao_item", colunaDestino: "id", apagar: "apaga junto", significado: "Diferenças encontradas em cada PDF lido." },
 ];
 

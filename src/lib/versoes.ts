@@ -2,6 +2,16 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0160",
+    data: "05/12/2026",
+    itens: [
+      "PDF de cada grupo guardado no sistema: ao importar, o PDF lido fica salvo (só o último de cada grupo, o da assembleia mais recente; a cópia anterior é substituída). Se vários PDFs trouxerem o mesmo grupo e assembleia, vale um só: o mesmo que a importação já usa (o primeiro por nome); os outros ficam como ignorados e não são guardados.",
+      "Consórcio padrão › Dados do grupo: botão Ver PDF abre o PDF guardado do grupo (link temporário, só para quem está logado). Para completar os grupos já importados, basta ler a pasta de PDFs de novo: os já conhecidos só têm o arquivo guardado, sem mudar dados.",
+      "O arquivo fica em armazenamento privado do Supabase e não entra no backup nem no Excel; só o registro (tabela grupo_pdf) entra no Excel e no Dicionário de dados.",
+      "Barra de andamento do cabeçalho do grupo passa a ter o fundo na cor do menu lateral.",
+    ],
+  },
+  {
     numero: "0159",
     data: "05/12/2026",
     itens: [

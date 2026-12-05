@@ -10,6 +10,7 @@ import { classificar, comparar, montarFinal, tiposParcelaDe, type Decidida, type
 import { canon } from "@/lib/pdf/canon";
 import { converterEdicao } from "@/lib/pdf/edicao";
 import { LEITOR, type Leitura } from "@/lib/pdf/tipos";
+import { limparFila, promoverPdf } from "@/lib/pdfGrupo";
 
 type Falha = { ok: false; erro: string };
 const NEGADO: Falha = { ok: false, erro: "Apenas administradores podem importar tabelas." };
@@ -213,8 +214,10 @@ export async function editarDiferenca(id: number, texto: string): Promise<{ ok: 
 export async function descartarItem(itemId: number): Promise<{ ok: true } | Falha> {
   if (!(await quem())) return NEGADO;
   const supabase = await createClient();
+  const { data: it } = await supabase.from("importacao_item").select("hash_sha256").eq("id", itemId).eq("situacao", "pendente").maybeSingle();
   const { error } = await supabase.from("importacao_item").update({ situacao: "rejeitado", motivo: "Descartado pelo administrador" }).eq("id", itemId).eq("situacao", "pendente");
   if (error) return { ok: false, erro: "Não foi possível descartar." };
+  if (it) await limparFila(supabase, [it.hash_sha256 as string]);
   revalidatePath("/importar");
   return { ok: true };
 }
@@ -331,6 +334,7 @@ async function aplicarUm(supabase: Awaited<ReturnType<typeof createClient>>, ite
 
   if (c.tipo === "grupo_novo" && lista[0]?.decisao === "rejeitada") {
     await supabase.from("importacao_item").update({ situacao: "rejeitado", motivo: "Grupo novo rejeitado" }).eq("id", item.id);
+    await limparFila(supabase, [item.hash_sha256]);
     return { rejeitado: true };
   }
   const decididas = lista.map((d) => ({ ...d, decisao: d.decisao as Decisao })) as Decidida[];
@@ -338,6 +342,7 @@ async function aplicarUm(supabase: Awaited<ReturnType<typeof createClient>>, ite
   const { error } = await supabase.rpc("aplicar_importacao", { p: final });
   if (error) return { erro: error.message };
   await supabase.from("importacao_item").update({ situacao: "aplicado", motivo: null }).eq("id", item.id);
+  await promoverPdf(supabase, { hash_sha256: item.hash_sha256, arquivo: item.arquivo, grupo_numero: item.grupo_numero, assembleia_numero: item.assembleia_numero, situacao: "aplicado" }, email);
   return { rejeitado: false };
 }
 

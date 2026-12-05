@@ -7,7 +7,9 @@ import { extrairLinhas } from "@/lib/pdf/extrair";
 import { ehEstrategia } from "@/lib/pdf/estrategia";
 import { interpretar } from "@/lib/pdf/interpretar";
 import type { Leitura } from "@/lib/pdf/tipos";
+import { createClient } from "@supabase/supabase-js";
 import { hashesJaLidos, registrarLeituras, type ResumoLote } from "./actions";
+import { concluirPdfs, prepararPdfs } from "./pdfs";
 
 const LOTE = 15;
 
@@ -136,6 +138,24 @@ export function LeituraPdfs({ rotulo, caminho, chave }: { rotulo: string; caminh
       }
       setEstado({ fase: "Comparando com a base", feito: novos.length, total: novos.length });
       await enviar();
+      // guarda o PDF de cada grupo (só o último; os já lidos entram aqui também, para completar o que faltar)
+      try {
+        const todos = [...unicos.keys()];
+        const storage = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)!, { auth: { persistSession: false } }).storage.from("pdfs-grupos");
+        for (let i = 0; i < todos.length; i += 50) {
+          setEstado({ fase: "Guardando os PDFs", feito: i, total: todos.length });
+          const lote = todos.slice(i, i + 50);
+          const envios = await prepararPdfs(lote);
+          const enviados: string[] = [];
+          for (const e of envios) {
+            const { error } = await storage.uploadToSignedUrl(e.path, e.token, new Blob([unicos.get(e.hash)!.dados], { type: "application/pdf" }));
+            if (!error) enviados.push(e.hash);
+          }
+          if (enviados.length) await concluirPdfs(enviados);
+        }
+      } catch {
+        /* guardar o PDF é um complemento: a leitura já foi registrada */
+      }
       setResumo({ pdfs: pdfs.length, variacoes, duplicados, jaLidos: unicos.size - novos.length, r: total, ilegiveis, desconsiderados });
       router.refresh();
     } catch (e) {
