@@ -50,7 +50,7 @@ const GRUPOS: { titulo?: string; itens: Item[] }[] = [
   {
     titulo: "Simuladores",
     itens: [
-      { href: "/simuladores/padrao", label: "Consórcio padrão" },
+      { href: "/grupos", label: "Consórcio padrão", pronto: true },
       { href: "/simuladores/lance", label: "Consórcio com lance" },
       { href: "/simuladores/financiamento", label: "Consórcio × Financiamento" },
       { href: "/simuladores/alavancagem", label: "Alavancagem patrimonial" },
@@ -59,7 +59,6 @@ const GRUPOS: { titulo?: string; itens: Item[] }[] = [
   {
     titulo: "Cadastros",
     itens: [
-      { href: "/grupos", label: "Grupos e Tabelas", pronto: true },
       { href: "/parametros", label: "Parâmetros globais", pronto: true, admin: true },
       { href: "/modalidades", label: "Modalidades de Contemplação", pronto: true, admin: true },
       { href: "/tipos-parcela", label: "Tipos de Parcela", pronto: true, admin: true },

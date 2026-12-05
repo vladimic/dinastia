@@ -2,6 +2,14 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0159",
+    data: "05/12/2026",
+    itens: [
+      "Colunas das modalidades no simulador mais distintas: Sorteio passa a dourado (cor de Apoio), Fixo cinza claro, Lance limitado bronze, Livre cinza médio e Fidelidade taupe escuro.",
+      "Menu: a tela principal do simulador sai de Cadastros e passa para Simuladores, com o nome Consórcio padrão (título e rótulo da tela também mudaram; o endereço continua o mesmo).",
+    ],
+  },
+  {
     numero: "0158",
     data: "05/12/2026",
     itens: [
