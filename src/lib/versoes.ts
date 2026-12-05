@@ -2,6 +2,14 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0162",
+    data: "06/12/2026",
+    itens: [
+      "Botão Ver PDF vai para o canto superior direito do quadro Informações do grupo, só com o botão (a assembleia aparece ao passar o mouse).",
+      "Cores das colunas de contemplação no simulador (paletas diferentes da padrão antiga): Sorteio sálvia, Fixo ouro, Lance limitado taupe, Livre cobre e Fidelidade café.",
+    ],
+  },
+  {
     numero: "0161",
     data: "05/12/2026",
     itens: [

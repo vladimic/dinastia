@@ -20,12 +20,17 @@ export function VerPdf({ numero, assembleia, nome }: { numero: number; assemblei
     }
   }
   return (
-    <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[12px] text-tinta">
-      <span title={nome}>PDF da {assembleia}ª assembleia</span>
-      <button type="button" onClick={abrir} disabled={ocupado} className="min-h-8 rounded-[10px] border border-navy bg-white px-3 text-xs font-bold text-navy hover:bg-linha disabled:opacity-60">
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={abrir}
+        disabled={ocupado}
+        title={`${nome} · ${assembleia}ª assembleia`}
+        className="min-h-7 rounded-lg border border-navy bg-white px-2.5 text-xs font-bold text-navy hover:bg-linha disabled:opacity-60"
+      >
         {ocupado ? "Abrindo…" : "Ver PDF"}
       </button>
-      {erro && <span role="alert" className="font-semibold text-erro">{erro}</span>}
+      {erro && <span role="alert" className="text-[11px] font-semibold text-erro">{erro}</span>}
     </div>
   );
 }
