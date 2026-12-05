@@ -290,7 +290,7 @@ function Conteudo({ grupo: g, familiaNome, indices, hoje, padroes, abaInicial, v
           </div>
           {aba === "simulador" && temVisoes && (
             <div className="flex flex-wrap items-center gap-2 pb-1.5">
-              {msgVisao && <span role="alert" className="text-[12px] font-semibold text-[#9b1c1c]">{msgVisao}</span>}
+              {msgVisao && <span role="alert" className="text-[12px] font-semibold text-erro">{msgVisao}</span>}
               {visaoAtiva && (
                 <button type="button" onClick={() => setPersonalizando(true)} className="min-h-8 rounded-[10px] border border-navy px-3 text-xs font-bold text-navy hover:bg-linha">
                   Personalizar tela
@@ -319,7 +319,7 @@ function Conteudo({ grupo: g, familiaNome, indices, hoje, padroes, abaInicial, v
                 disabled={!podeEditar}
                 title={podeEditar ? undefined : "Apenas administradores podem alterar o Modo Edição"}
                 onClick={alternarEdicao}
-                className={"relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 " + (editando ? "bg-laranja" : "bg-[#cfcbe0]")}
+                className={"relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 " + (editando ? "bg-laranja" : "bg-chave-off")}
               >
                 <span className={"absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all " + (editando ? "left-[22px]" : "left-0.5")} />
               </button>
@@ -401,7 +401,7 @@ function Resumo() {
   return (
     <section
       aria-label="Resumo do grupo"
-      className="sticky top-0 z-10 grid grid-cols-2 divide-borda overflow-hidden rounded-2xl border border-borda bg-white shadow-[0_6px_18px_rgba(13,5,64,0.06)] sm:grid-cols-3 sm:divide-x lg:grid-cols-[auto_minmax(9.5rem,13rem)_minmax(0,1fr)_auto_auto_auto]"
+      className="sticky top-0 z-10 grid grid-cols-2 divide-borda overflow-hidden rounded-2xl border border-borda bg-white shadow-[0_6px_18px_rgba(10,10,20,0.06)] sm:grid-cols-3 sm:divide-x lg:grid-cols-[auto_minmax(9.5rem,13rem)_minmax(0,1fr)_auto_auto_auto]"
     >
       <div className={item}>
         <span className={rotulo}>Próxima assembleia</span>

@@ -162,7 +162,7 @@ export function SeletorGrupo({ familias, familia, grupos, atual, hoje, cores }: 
     <div ref={caixa} className="relative flex items-center gap-2">
       <div
         ref={botao}
-        className="flex min-h-[3.25rem] items-center rounded-2xl border border-navy bg-white focus-within:ring-2 focus-within:ring-laranja-claro hover:shadow-[0_4px_14px_rgba(13,5,64,0.12)]"
+        className="flex min-h-[3.25rem] items-center rounded-2xl border border-navy bg-white focus-within:ring-2 focus-within:ring-laranja-claro hover:shadow-[0_4px_14px_rgba(10,10,20,0.12)]"
       >
         <input
           inputMode="numeric"
@@ -248,7 +248,7 @@ export function SeletorGrupo({ familias, familia, grupos, atual, hoje, cores }: 
           ref={painel}
           role="dialog"
           aria-label={`Escolher grupo · ${nomeFamilia}`}
-          className="fixed right-4 left-4 z-40 rounded-2xl border border-borda-campo bg-white p-4 shadow-[0_24px_60px_rgba(13,5,64,0.28)]"
+          className="fixed right-4 left-4 z-40 rounded-2xl border border-borda-campo bg-white p-4 shadow-[0_24px_60px_rgba(10,10,20,0.28)]"
         >
           {lista}
         </div>
@@ -359,7 +359,7 @@ function Lista({
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-lavanda" aria-hidden="true">
-                      {tam ? <span className="absolute inset-y-0 left-0 rounded-full bg-[#8b83c9]" style={{ width: `${Math.min(100, (tam / participantesMax(familia)) * 100)}%` }} /> : null}
+                      {tam ? <span className="absolute inset-y-0 left-0 rounded-full bg-barra" style={{ width: `${Math.min(100, (tam / participantesMax(familia)) * 100)}%` }} /> : null}
                     </span>
                     <span className="text-[11px] leading-none font-bold tabular-nums">{tam ? tam.toLocaleString("pt-BR") : "—"}</span>
                   </span>
@@ -391,7 +391,7 @@ function Popup({ familia, g, x, y, acima, hoje, cores }: { familia: string; g: I
     <div
       role="tooltip"
       style={{ left: x, top: y, width: 260, transform: acima ? "translateY(-100%)" : undefined }}
-      className="pointer-events-none fixed z-50 flex flex-col gap-1.5 rounded-xl bg-navy p-3.5 text-[13px] text-[#e9e6f5] shadow-[0_10px_30px_rgba(13,5,64,0.35)]"
+      className="pointer-events-none fixed z-50 flex flex-col gap-1.5 rounded-xl bg-navy p-3.5 text-[13px] text-menu-texto shadow-[0_10px_30px_rgba(10,10,20,0.35)]"
     >
       <div className="text-sm font-bold text-ouro">
         Grupo {g.numero} · {g.assembleia}ª{g.data ? ` · ${dataBR(g.data)}` : ""}
@@ -428,7 +428,7 @@ function Popup({ familia, g, x, y, acima, hoje, cores }: { familia: string; g: I
       {g.seq.length > 0 && (
         <div className="grid grid-cols-[repeat(20,minmax(0,1fr))] gap-[2px] pt-0.5" aria-label={`Sequência: ${g.seq.join(", ")}`}>
           {g.seq.map((c, k) => (
-            <span key={k} style={{ background: cores[c] ?? "#b9b3d6" }} className="aspect-square rounded-[2px]" />
+            <span key={k} style={{ background: cores[c] ?? "var(--color-menu-suave)" }} className="aspect-square rounded-[2px]" />
           ))}
         </div>
       )}

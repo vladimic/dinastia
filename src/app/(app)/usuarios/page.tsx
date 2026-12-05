@@ -27,13 +27,13 @@ async function Lista() {
   if (!(await ehAdministrador())) return <AcessoRestrito />;
   const supabase = await createClient();
   const [{ data, error }, { data: logins }, atual] = await Promise.all([
-    supabase.from("usuario").select("cpf, email, nome_completo, telefone, administrador").order("nome_completo"),
+    supabase.from("usuario").select("cpf, email, nome_completo, telefone, administrador, tema").order("nome_completo"),
     supabase.rpc("logins_existentes"),
     usuarioAtual(),
   ]);
   if (error) throw error;
   const comLogin = new Set(((logins ?? []) as { email: string }[]).map((l) => l.email));
-  const linhas: Linha[] = ((data ?? []) as Omit<Linha, "login">[]).map((u) => ({ ...u, login: comLogin.has(u.email) }));
+  const linhas: Linha[] = ((data ?? []) as (Omit<Linha, "login" | "comCores"> & { tema: unknown })[]).map(({ tema, ...u }) => ({ ...u, login: comLogin.has(u.email), comCores: tema !== null && tema !== undefined }));
 
   return <UsuariosTela linhas={linhas} meuCpf={atual?.cadastro?.cpf ?? ""} podeCriarLogin={Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)} />;
 }

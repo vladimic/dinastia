@@ -70,7 +70,7 @@ export function Radio({ marcado }: { marcado: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={"flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border-2 " + (marcado ? "border-laranja" : "border-[#b9b3d6]")}
+      className={"flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border-2 " + (marcado ? "border-laranja" : "border-menu-suave")}
     >
       {marcado && <span className="h-1.5 w-1.5 rounded-full bg-laranja" />}
     </span>

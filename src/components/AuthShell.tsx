@@ -9,12 +9,12 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <div className="font-display text-6xl font-bold leading-none tracking-wide text-ouro">
             Dinastia
           </div>
-          <div className="text-[13px] uppercase tracking-[0.2em] text-[#b9b3d6]">
+          <div className="text-[13px] uppercase tracking-[0.2em] text-menu-suave">
             Estruturação de Patrimônio
           </div>
           <div className="mt-5 h-0.5 w-18 bg-laranja" />
         </div>
-        <p className="max-w-md font-display text-3xl leading-tight text-[#e9e6f5]">
+        <p className="max-w-md font-display text-3xl leading-tight text-menu-texto">
           Patrimônio que atravessa gerações.
         </p>
       </div>
@@ -22,7 +22,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <main className="flex flex-[1_1_460px] items-center justify-center px-6 py-12">
         <div className="flex w-full max-w-sm flex-col gap-4">
           {children}
-          <div className="mt-3 text-center text-xs tabular-nums text-[#6b6690]">
+          <div className="mt-3 text-center text-xs tabular-nums text-menu-fraco">
             Versão {APP_VERSION}
           </div>
         </div>
@@ -34,7 +34,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
 export function Mensagem({ erro, ok }: { erro?: string; ok?: string }) {
   if (erro)
     return (
-      <p role="alert" className="rounded-lg bg-[#fbe4e4] px-3 py-2 text-sm font-semibold text-[#9b1c1c]">
+      <p role="alert" className="rounded-lg bg-erro-fundo px-3 py-2 text-sm font-semibold text-erro">
         {erro}
       </p>
     );

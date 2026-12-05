@@ -169,7 +169,7 @@ export function SequenciaContemplacao({ versaoId, modelo, linha, faixas, tipos, 
       demais2: campos.demais && campos.demais2 ? campos.demais2 : null,
     };
     const fid = Number(campos.fid) || null;
-    return linhaDetalhada(m, fid).map((p) => ({ ...(porCodigo.get(p.codigo) ?? { codigo: p.codigo, nome: p.codigo, cor: "#5b5680" }), desde: p.desde }));
+    return linhaDetalhada(m, fid).map((p) => ({ ...(porCodigo.get(p.codigo) ?? { codigo: p.codigo, nome: p.codigo, cor: "var(--color-tinta)" }), desde: p.desde }));
   }, [modelo, editando, campos, porCodigo]);
 
   // Enter dentro do editor não pode enviar nada; sai do campo (e grava)
@@ -400,7 +400,7 @@ export function SequenciaContemplacao({ versaoId, modelo, linha, faixas, tipos, 
       </div>
 
       {estado.tipo === "erro" && (
-        <p role="alert" className="text-xs font-semibold text-[#9b1c1c]">
+        <p role="alert" className="text-xs font-semibold text-erro">
           {estado.msg}
         </p>
       )}

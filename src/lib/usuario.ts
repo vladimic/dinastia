@@ -8,6 +8,8 @@ export type Cadastro = {
   nome_completo: string;
   telefone: string;
   administrador: boolean;
+  /** cores do usuário (4 cores-mãe) ou nulo = segue o padrão da empresa */
+  tema: unknown;
 };
 
 /** Quem está logado e o cadastro dele em `usuario` (nulo se o e-mail não estiver cadastrado). Uma consulta por pedido. */
@@ -20,7 +22,7 @@ export const usuarioAtual = cache(async (): Promise<{ email: string; cadastro: C
   const email = user.email.toLowerCase();
   const { data } = await supabase
     .from("usuario")
-    .select("cpf, email, nome_completo, telefone, administrador")
+    .select("cpf, email, nome_completo, telefone, administrador, tema")
     .eq("email", email)
     .maybeSingle();
   return { email, cadastro: (data as Cadastro | null) ?? null };

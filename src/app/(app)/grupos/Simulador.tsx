@@ -39,9 +39,34 @@ const COLUNAS: Meta[] = [
 
 // cor de cada coluna só na borda de cima e em fundos claros: o corpo da página fica claro, distinto do menu azul
 // cores de cada lance (as da Tabela Resumo, em pastel): faixa de cima, fundo e barra de concorrência
-const BORDA: Record<TipoLance, string> = { SOR: "border-t-[#8cc063]", FIX: "border-t-[#6f93d6]", LIM: "border-t-[#f0a06b]", LIV: "border-t-[#ee7a7a]", FID: "border-t-[#ee8fee]", F25: "border-t-[#6f93d6]", F40: "border-t-[#f0a06b]" };
-const FUNDO: Record<TipoLance, string> = { SOR: "bg-[#e6f2dc]", FIX: "bg-[#dde6f6]", LIM: "bg-[#fde6d6]", LIV: "bg-[#fbe0e0]", FID: "bg-[#fbe3fb]", F25: "bg-[#dde6f6]", F40: "bg-[#fde6d6]" };
-const BARRA: Record<TipoLance, string> = { SOR: "bg-[#8cc063]", FIX: "bg-[#6f93d6]", LIM: "bg-[#f0a06b]", LIV: "bg-[#ee7a7a]", FID: "bg-[#ee8fee]", F25: "bg-[#6f93d6]", F40: "bg-[#f0a06b]" };
+// classes escritas por extenso (o Tailwind só gera o que encontra no código); as cores vêm das variáveis --m-* e --mf-* (globals.css e tema do usuário)
+const BORDA: Record<TipoLance, string> = {
+  SOR: "border-t-(color:--m-sor)",
+  FIX: "border-t-(color:--m-fix)",
+  LIM: "border-t-(color:--m-lim)",
+  LIV: "border-t-(color:--m-liv)",
+  FID: "border-t-(color:--m-fid)",
+  F25: "border-t-(color:--m-fix)",
+  F40: "border-t-(color:--m-lim)",
+};
+const FUNDO: Record<TipoLance, string> = {
+  SOR: "bg-(color:--mf-sor)",
+  FIX: "bg-(color:--mf-fix)",
+  LIM: "bg-(color:--mf-lim)",
+  LIV: "bg-(color:--mf-liv)",
+  FID: "bg-(color:--mf-fid)",
+  F25: "bg-(color:--mf-fix)",
+  F40: "bg-(color:--mf-lim)",
+};
+const BARRA: Record<TipoLance, string> = {
+  SOR: "bg-(color:--m-sor)",
+  FIX: "bg-(color:--m-fix)",
+  LIM: "bg-(color:--m-lim)",
+  LIV: "bg-(color:--m-liv)",
+  FID: "bg-(color:--m-fid)",
+  F25: "bg-(color:--m-fix)",
+  F40: "bg-(color:--m-lim)",
+};
 
 type Coluna = Meta & {
   oferecido: boolean;
@@ -125,7 +150,7 @@ function Cabecalho({ c, aoMudarQtd, oculto }: { c: Coluna; aoMudarQtd: (v: strin
                 <span
                   className={
                     "flex h-6 items-center gap-px rounded border px-0.5 text-navy " +
-                    (c.icone === "cadeado" ? "border-dashed border-navy " : "border-solid border-[#c2410c] ") + (c.qtdFixa ? "bg-linha" : "bg-white")
+                    (c.icone === "cadeado" ? "border-dashed border-navy " : "border-solid border-leilao ") + (c.qtdFixa ? "bg-linha" : "bg-white")
                   }
                 >
                   {c.icone === "cadeado" ? <Cadeado /> : <Martelo />}
@@ -348,7 +373,7 @@ function Interruptor({ ligado, rotulo, aoAlternar }: { ligado: boolean; rotulo: 
       aria-checked={ligado}
       aria-label={rotulo}
       onClick={aoAlternar}
-      className={"relative h-5 w-9 shrink-0 rounded-full transition-colors " + (ligado ? "bg-ok" : "bg-[#cfcbe0]")}
+      className={"relative h-5 w-9 shrink-0 rounded-full transition-colors " + (ligado ? "bg-ok" : "bg-chave-off")}
     >
       <span className={"absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all " + (ligado ? "left-[18px]" : "left-0.5")} />
     </button>
@@ -619,7 +644,7 @@ export function Simulador({ hoje, padroes, ocultos = SEM_OCULTOS }: { hoje: stri
               onChange={(e) => setMeses(e.target.value)}
               aria-label="Contemplação em meses"
               aria-valuetext={`${mesesContemplacao} meses`}
-              className="h-5 w-full cursor-pointer accent-[#ff751f]"
+              className="h-5 w-full cursor-pointer accent-laranja"
             />
             {mostra("atalhos") && <div className="flex gap-1" role="group" aria-label="Atalhos de meses">
               {/* os 7 prazos vêm do parâmetro global (Parâmetros globais › Imóveis e Veículos) */}
@@ -655,7 +680,7 @@ export function Simulador({ hoje, padroes, ocultos = SEM_OCULTOS }: { hoje: stri
         {/* mesmo desenho de Informações complementares: rótulo à esquerda, valor à direita; campos só com o risco embaixo */}
         {(mostra("vagas") || mostra("validade") || mostra("indice") || mostra("seguro")) && <Bloco titulo="Proposta">
           {mostra("vagas") && <Linha r="Vagas" htmlFor="vagas-grupo">
-            <input id="vagas-grupo" className={RISCO + " w-16 text-[#c62828]"} inputMode="numeric" value={vagas} onChange={(e) => setVagas(e.target.value.replace(/\D/g, "").slice(0, 4))} />
+            <input id="vagas-grupo" className={RISCO + " w-16 text-vagas"} inputMode="numeric" value={vagas} onChange={(e) => setVagas(e.target.value.replace(/\D/g, "").slice(0, 4))} />
           </Linha>}
           {mostra("validade") && <><Linha r="Validade" htmlFor="validade-grupo">
             <input
@@ -665,7 +690,7 @@ export function Simulador({ hoje, padroes, ocultos = SEM_OCULTOS }: { hoje: stri
               min={hojeLocal()}
               suppressHydrationWarning
               aria-describedby="aviso-validade"
-              className={RISCO + " w-[8.5rem] text-[#c62828]"}
+              className={RISCO + " w-[8.5rem] text-vagas"}
               value={validade}
               onChange={(e) => {
                 if (!e.target.value) return;
@@ -684,7 +709,7 @@ export function Simulador({ hoje, padroes, ocultos = SEM_OCULTOS }: { hoje: stri
           </Linha>
           <div id="aviso-validade" role="status" aria-live="polite" className="-mt-1 text-right text-[11px] leading-tight font-semibold">
             {diasValidade < 0 ? (
-              <span className="text-[#9b1c1c]">Validade não pode ser anterior a hoje.</span>
+              <span className="text-erro">Validade não pode ser anterior a hoje.</span>
             ) : validadeAjustada ? (
               <span className="text-alerta">Ajustada para hoje: a validade não pode ser anterior.</span>
             ) : diasValidade > LIMITE_VALIDADE_DIAS ? (

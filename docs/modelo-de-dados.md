@@ -50,6 +50,7 @@ erDiagram
     array contemplacao_prazos
     int contemplacao_meses_veic
     array contemplacao_prazos_veic
+    json tema
     string pasta_pdf_imoveis
     string pasta_pdf_veiculos
     string pasta_pdf_servicos
@@ -208,6 +209,7 @@ erDiagram
     string nome_completo
     string telefone
     boolean administrador
+    json tema
     datetime criado_em
     datetime atualizado_em
   }
@@ -265,6 +267,7 @@ Parâmetros globais do sistema. Tem sempre uma única linha (id = 1). Tela: Cada
 | `contemplacao_prazos` | lista de números | sim |  | Imóveis: os 7 prazos (em meses) que aparecem como atalhos no campo “Contemplação em” do simulador. |
 | `contemplacao_meses_veic` | inteiro | sim |  | Veículos: mês de contemplação com que o simulador abre. |
 | `contemplacao_prazos_veic` | lista de números | sim |  | Veículos: os 7 prazos (em meses) que aparecem como atalhos no campo “Contemplação em” do simulador. |
+| `tema` | JSON | não |  | Cores padrão da empresa: {p: principal, d: destaque, a: apoio, f: fundo} em #rrggbb. Vazio = as cores de hoje. Só o administrador altera; quem não personalizou as suas segue estas. |
 | `pasta_pdf_imoveis` | texto | não |  | Pasta padrão dos PDFs das tabelas de Imóveis (referência para a importação). |
 | `pasta_pdf_veiculos` | texto | não |  | Pasta padrão dos PDFs das tabelas de Veículos. |
 | `pasta_pdf_servicos` | texto | não |  | Pasta padrão dos PDFs das tabelas de Serviços. |
@@ -509,6 +512,7 @@ Quem pode entrar no Dinastia e se é administrador. Contém dados pessoais (CPF,
 | `nome_completo` | texto | sim |  | Nome completo. |
 | `telefone` | texto | sim |  | Telefone com DDD, só dígitos. |
 | `administrador` | sim/não | sim |  | Administrador pode alterar cadastros, grupos, importar PDFs e gerenciar usuários. O sistema nunca fica sem administrador. |
+| `tema` | JSON | não |  | Cores do usuário ({p, d, a, f} em #rrggbb). Vazio = segue o padrão da empresa (parametros_gerais.tema). Tela: menu do usuário › Minhas cores. |
 | `criado_em` | data e hora | sim |  | Quando a linha foi criada (automático). |
 | `atualizado_em` | data e hora | sim |  | Última alteração da linha (automático). |
 

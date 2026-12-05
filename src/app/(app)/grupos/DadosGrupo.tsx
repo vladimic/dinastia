@@ -23,7 +23,7 @@ function Status({ estado }: { estado: Estado }) {
     <span
       role="status"
       aria-live="polite"
-      className={"text-[11px] font-semibold " + (estado.tipo === "erro" ? "text-[#9b1c1c]" : estado.tipo === "salvo" ? "text-ok" : "text-tinta")}
+      className={"text-[11px] font-semibold " + (estado.tipo === "erro" ? "text-erro" : estado.tipo === "salvo" ? "text-ok" : "text-tinta")}
     >
       {estado.tipo === "salvando" ? "Salvando…" : estado.tipo === "salvo" ? "Salvo ✓" : estado.tipo === "erro" ? estado.msg : ""}
     </span>
@@ -344,7 +344,7 @@ function Creditos() {
                   type="button"
                   aria-label={`Remover ${l.texto || "valor"}`}
                   onClick={() => remover(l.id)}
-                  className="h-7 w-6 shrink-0 rounded text-base leading-none text-[#9c96c2] hover:bg-linha hover:text-[#9b1c1c]"
+                  className="h-7 w-6 shrink-0 rounded text-base leading-none text-lilas hover:bg-linha hover:text-erro"
                 >
                   ×
                 </button>
@@ -437,7 +437,7 @@ function Tipos() {
           return (
             <li
               key={t.codigo}
-              className={"flex min-h-9 items-center gap-2.5 rounded-lg border px-3 text-[13px] " + (on ? "border-borda-campo bg-white font-bold text-navy" : "border-[#ece8de] text-tinta/60")}
+              className={"flex min-h-9 items-center gap-2.5 rounded-lg border px-3 text-[13px] " + (on ? "border-borda-campo bg-white font-bold text-navy" : "border-borda-suave text-tinta/60")}
             >
               {editando ? (
                 <input
@@ -447,7 +447,7 @@ function Tipos() {
                   disabled={!!t.rotulo}
                   title={t.rotulo ? "Reduzida de veículos: vem da importação do PDF" : undefined}
                   onChange={(e) => alternar(t.codigo, e.target.checked)}
-                  className="h-4 w-4 shrink-0 cursor-pointer accent-[#1d5b2c]"
+                  className="h-4 w-4 shrink-0 cursor-pointer accent-ok"
                 />
               ) : (
                 <span aria-hidden="true" className="w-4 text-center">
@@ -466,7 +466,7 @@ function Tipos() {
           Pagamento com furo
         </span>
         {editando ? (
-          <button type="button" role="switch" aria-checked={furo} aria-labelledby="furo-grupo" onClick={alternarFuro} className={"relative h-5 w-9 rounded-full transition-colors " + (furo ? "bg-laranja" : "bg-[#cfcbe0]")}>
+          <button type="button" role="switch" aria-checked={furo} aria-labelledby="furo-grupo" onClick={alternarFuro} className={"relative h-5 w-9 rounded-full transition-colors " + (furo ? "bg-laranja" : "bg-chave-off")}>
             <span className={"absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all " + (furo ? "left-[18px]" : "left-0.5")} />
           </button>
         ) : (
@@ -475,7 +475,7 @@ function Tipos() {
       </div>
       )}
       {erro && (
-        <p role="alert" className="text-[11px] font-semibold text-[#9b1c1c]">
+        <p role="alert" className="text-[11px] font-semibold text-erro">
           Não foi possível salvar. Tente de novo.
         </p>
       )}

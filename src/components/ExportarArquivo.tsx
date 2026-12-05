@@ -114,7 +114,7 @@ export function ArquivoBaixavel({
   return (
     <>
       {estado === "preparando" && <p className="text-sm text-tinta">Preparando o arquivo com todos os dados…</p>}
-      {estado === "erro" && <p className="text-sm font-semibold text-[#9b1c1c]">{msg}</p>}
+      {estado === "erro" && <p className="text-sm font-semibold text-erro">{msg}</p>}
       {arquivo && estado !== "erro" && (
         <>
           <p className="text-sm leading-relaxed">{arquivo.resumo}</p>

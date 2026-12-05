@@ -65,7 +65,7 @@ export function PainelFaltantes({ familiaNome, dataRef, pdfsNaData, faltantes }:
       </p>
 
       {msg && (
-        <p role={msg.erro ? "alert" : "status"} className={"rounded-lg px-3 py-2 text-sm font-semibold " + (msg.erro ? "bg-[#fbe4e4] text-[#9b1c1c]" : "bg-ok-fundo text-ok")}>
+        <p role={msg.erro ? "alert" : "status"} className={"rounded-lg px-3 py-2 text-sm font-semibold " + (msg.erro ? "bg-erro-fundo text-erro" : "bg-ok-fundo text-ok")}>
           {msg.texto}
         </p>
       )}

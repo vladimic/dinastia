@@ -25,8 +25,37 @@
   --color-reduzida: #0f9d8a;
   --color-setenta: #c2409f;
 
+  /* cores com nome (antes soltas no código) */
+  --color-destaque-texto: #ff751f; /* destaque quando é texto sobre fundo claro (com a paleta nova vira uma versão escurecida) */
+  --color-menu-texto: #e9e6f5;
+  --color-menu-suave: #b9b3d6;
+  --color-menu-fraco: #6b6690;
+  --color-chave-off: #cfcbe0;
+  --color-barra: #8b83c9;
+  --color-lilas: #9c96c2;
+  --color-borda-suave: #ece8de;
+  /* fixas para todos: erro, aviso e acentos próprios */
+  --color-erro: #9b1c1c;
+  --color-erro-fundo: #fbe4e4;
+  --color-vagas: #c62828;
+  --color-leilao: #c2410c;
+
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+}
+
+/* cores das modalidades nas colunas do simulador: com a paleta nova do usuário viram variações dela (src/lib/tema.ts) */
+:root {
+  --m-sor: #8cc063;
+  --mf-sor: #e6f2dc;
+  --m-fix: #6f93d6;
+  --mf-fix: #dde6f6;
+  --m-lim: #f0a06b;
+  --mf-lim: #fde6d6;
+  --m-liv: #ee7a7a;
+  --mf-liv: #fbe0e0;
+  --m-fid: #ee8fee;
+  --mf-fid: #fbe3fb;
 }
 
 html,
@@ -210,7 +239,7 @@ html[data-lista-aberta] [data-oculta-com-lista] {
   cursor: grab;
   background: #fff;
   border: 2px solid var(--color-laranja);
-  box-shadow: 0 1px 3px rgba(13, 5, 64, 0.25);
+  box-shadow: 0 1px 3px rgba(10, 10, 20, 0.25);
 }
 .faixa input[type="range"]::-moz-range-thumb {
   pointer-events: auto;
@@ -220,7 +249,7 @@ html[data-lista-aberta] [data-oculta-com-lista] {
   cursor: grab;
   background: #fff;
   border: 2px solid var(--color-laranja);
-  box-shadow: 0 1px 3px rgba(13, 5, 64, 0.25);
+  box-shadow: 0 1px 3px rgba(10, 10, 20, 0.25);
 }
 .faixa input[type="range"]:focus-visible::-webkit-slider-thumb {
   outline: 2px solid var(--color-laranja);

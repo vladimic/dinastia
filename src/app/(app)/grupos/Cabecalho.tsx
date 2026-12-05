@@ -22,7 +22,7 @@ export function Cabecalho({ seletor, familias, lote, familia }: { seletor?: Reac
           title="Em breve"
           className="flex min-h-9 items-center gap-2 rounded-[10px] bg-navy px-3 text-[13px] font-semibold text-white opacity-60"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ceaa5b" strokeWidth="1.8" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style={{ stroke: "var(--color-ouro)" }} strokeWidth="1.8" aria-hidden="true">
             <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" />
             <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
           </svg>

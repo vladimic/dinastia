@@ -180,13 +180,13 @@ export function PainelDecisoes({
       {vazio && <p className="text-sm text-tinta">Nenhum PDF lido ainda. Leia uma pasta acima e as diferenças em relação à base aparecem aqui.</p>}
 
       {msg && (
-        <p role={msg.erro ? "alert" : "status"} className={"rounded-lg px-3 py-2 text-sm font-semibold " + (msg.erro ? "bg-[#fbe4e4] text-[#9b1c1c]" : "bg-ok-fundo text-ok")}>
+        <p role={msg.erro ? "alert" : "status"} className={"rounded-lg px-3 py-2 text-sm font-semibold " + (msg.erro ? "bg-erro-fundo text-erro" : "bg-ok-fundo text-ok")}>
           {msg.texto}
         </p>
       )}
 
       {contagens.erros > 0 && filtro !== "erros" && (
-        <p role="alert" className="rounded-lg bg-[#fbe4e4] px-3 py-2 text-sm font-semibold text-[#9b1c1c]">
+        <p role="alert" className="rounded-lg bg-erro-fundo px-3 py-2 text-sm font-semibold text-erro">
           {contagens.erros} {contagens.erros === 1 ? "PDF foi desconsiderado" : "PDFs foram desconsiderados"} porque o leitor não conseguiu interpretar.{" "}
           <Link href="/importar?v=erros" scroll={false} className="underline">
             Ver quais (Erros)
@@ -417,7 +417,7 @@ function Linha({ d, editavel, ocupado, ctx }: { d: Dif; editavel: boolean; ocupa
             <input className="campo-sm !w-48 !text-left" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label={`Novo valor de ${d.rotulo}`} autoFocus />
             <button type="submit" disabled={ocupado} className={BTN + " bg-laranja text-navy"}>Salvar</button>
             <button type="button" className="text-[11px] font-semibold text-navy underline" onClick={() => setEditando(false)}>Cancelar</button>
-            {erro && <span role="alert" className="w-full text-[11px] font-semibold text-[#9b1c1c]">{erro}</span>}
+            {erro && <span role="alert" className="w-full text-[11px] font-semibold text-erro">{erro}</span>}
           </form>
         )}
       </td>

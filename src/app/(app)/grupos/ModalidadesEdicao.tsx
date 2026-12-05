@@ -47,7 +47,7 @@ export function ModalidadesEdicao() {
     <section className="flex min-w-0 flex-col gap-2 rounded-2xl border border-laranja/50 bg-white p-4 shadow-[0_0_0_3px_var(--color-laranja-claro)]">
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-bold">Modalidades de contemplação</h3>
-        <span role="status" aria-live="polite" className={"text-[11px] font-semibold " + (estado === "salvo" ? "text-ok" : estado === "salvando" || estado === "ocioso" ? "text-tinta" : "text-[#9b1c1c]")}>
+        <span role="status" aria-live="polite" className={"text-[11px] font-semibold " + (estado === "salvo" ? "text-ok" : estado === "salvando" || estado === "ocioso" ? "text-tinta" : "text-erro")}>
           {estado === "salvando" ? "Salvando…" : estado === "salvo" ? "Salvo ✓" : estado === "ocioso" ? "" : estado}
         </span>
       </div>
