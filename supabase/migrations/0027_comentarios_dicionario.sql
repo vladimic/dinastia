@@ -149,11 +149,11 @@ comment on table public.lista_grupos is 'Lista de grupos de cada família (a do 
 comment on column public.lista_grupos.familia is 'Família dos grupos (imoveis, veiculos, servicos, outros_bens).';
 comment on column public.lista_grupos.dados is 'Lista de grupos da família: número, prazo, assembleia, créditos mínimo e máximo, sequência, participantes, furo e parcelas reduzidas.';
 comment on column public.lista_grupos.atualizado_em is 'Quando a lista foi refeita.';
-comment on table public.visao_simulador is 'Visões do simulador de cada usuário (até 8 por família): o que fica oculto em colunas, linhas, cabeçalho das colunas e painel da esquerda. Cada usuário só enxerga as suas. Tela: Grupos e Tabelas › Simulador › Personalizar tela.';
+comment on table public.visao_simulador is 'Visões do simulador de cada usuário (até 8 por família): o que fica oculto em colunas, linhas, cabeçalho das colunas e painel da esquerda. Cada usuário só enxerga as suas (o administrador lê e repõe todas, para backup e exportação). Tela: Grupos e Tabelas › Simulador › Personalizar tela.';
 comment on column public.visao_simulador.id is 'Identificador da visão.';
 comment on column public.visao_simulador.usuario_email is 'E-mail do login de quem criou a visão (preenchido sozinho).';
 comment on column public.visao_simulador.familia is 'Família do simulador (imoveis, veiculos, servicos, outros_bens): cada família tem as suas colunas e linhas.';
-comment on column public.visao_simulador.posicao is 'Ordem da aba, de 1 a 8, única por usuário e família.';
+comment on column public.visao_simulador.posicao is 'Ordem da aba, de 1 a 8 (a reordenação usa 9 a 16 por um instante), única por usuário e família. Muda ao arrastar a aba.';
 comment on column public.visao_simulador.nome is 'Nome da aba (padrão “Visão N”), até 22 caracteres.';
 comment on column public.visao_simulador.descricao is 'Texto livre que aparece ao passar o mouse sobre a aba, até 300 caracteres.';
 comment on column public.visao_simulador.ocultos is 'O que fica oculto, por código: colunas, cabecalho, linhas e esquerda. Item novo do simulador nasce visível (só se guarda o que foi desligado).';

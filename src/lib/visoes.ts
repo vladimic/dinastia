@@ -53,6 +53,9 @@ export const REGISTRO: Record<string, Record<GrupoVisao, ItemVisao[]>> = {
     cabecalho: CABECALHO,
     linhas: LINHAS,
     esquerda: [
+      { k: "tipoParcela", n: "Barra de tipos de parcela" },
+      { k: "furo", n: "Barra do pagamento com furo" },
+      { k: "atalhos", n: "Barra de atalhos da contemplação (01, 12, 24…)" },
       { k: "fid", n: "Fidelidade em" },
       { k: "taxa", n: "Taxa de adm. mensal" },
       { k: "parcLance", n: "Parcela para lance" },
@@ -73,6 +76,8 @@ export const REGISTRO: Record<string, Record<GrupoVisao, ItemVisao[]>> = {
     cabecalho: CABECALHO,
     linhas: LINHAS,
     esquerda: [
+      { k: "tipoParcela", n: "Barra de tipos de parcela" },
+      { k: "atalhos", n: "Barra de atalhos da contemplação (01, 12, 24…)" },
       { k: "fid", n: "Fidelidade em" },
       { k: "taxa", n: "Taxa + fundo mensal" },
       { k: "categoria", n: "Categoria (crédito + taxas)" },

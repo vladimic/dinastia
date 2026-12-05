@@ -11,7 +11,7 @@ import { DadosGrupo } from "./DadosGrupo";
 import { Simulador } from "./Simulador";
 import { ExportarImagem } from "./ExportarImagem";
 import { PersonalizarVisao } from "./PersonalizarVisao";
-import { criarVisao, removerVisao } from "./visoes";
+import { criarVisao, removerVisao, reordenarVisoes } from "./visoes";
 import { MAX_VISOES, SEM_OCULTOS, familiaTemVisoes, type Visao } from "@/lib/visoes";
 
 // Grupos e Tabelas: um resumo fixo e duas abas (Dados do grupo · Simulador); o seletor de grupo fica no cabeçalho principal da página.
@@ -102,6 +102,24 @@ function Conteudo({ grupo: g, familiaNome, indices, hoje, padroes, abaInicial, v
     setVisaoId(r.visao.id);
     trocarAba("simulador");
     setPersonalizando(true);
+  }
+  // arrastar uma aba de visão na horizontal troca a ordem (a ordem fica gravada)
+  const [arrastando, setArrastando] = useState<number | null>(null);
+  const [sobre, setSobre] = useState<number | null>(null);
+  async function moverVisao(origem: number, destino: number) {
+    if (origem === destino) return;
+    const anterior = visoes;
+    const ordem = [...visoes];
+    const de = ordem.findIndex((v) => v.id === origem);
+    const para = ordem.findIndex((v) => v.id === destino);
+    if (de < 0 || para < 0) return;
+    ordem.splice(para, 0, ordem.splice(de, 1)[0]);
+    setVisoes(ordem.map((v, i) => ({ ...v, posicao: i + 1 })));
+    const r = await reordenarVisoes(g.familia, ordem.map((v) => v.id));
+    if (!r.ok) {
+      setVisoes(anterior);
+      setMsgVisao("Não foi possível mudar a ordem. Tente de novo.");
+    }
   }
   async function tirarVisao(id: number) {
     const r = await removerVisao(id);
@@ -232,11 +250,38 @@ function Conteudo({ grupo: g, familiaNome, indices, hoje, padroes, abaInicial, v
                     aria-selected={ativa}
                     aria-controls="painel-simulador"
                     title={v.descricao || v.nome}
+                    draggable
+                    onDragStart={(e) => {
+                      setArrastando(v.id);
+                      e.dataTransfer.effectAllowed = "move";
+                      e.dataTransfer.setData("text/plain", String(v.id));
+                    }}
+                    onDragOver={(e) => {
+                      if (arrastando !== null) {
+                        e.preventDefault();
+                        setSobre(v.id);
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (arrastando !== null) void moverVisao(arrastando, v.id);
+                      setArrastando(null);
+                      setSobre(null);
+                    }}
+                    onDragEnd={() => {
+                      setArrastando(null);
+                      setSobre(null);
+                    }}
                     onClick={() => {
                       setVisaoId(v.id);
                       trocarAba("simulador");
                     }}
-                    className={"border-b-[3px] px-3 py-1.5 text-sm font-bold whitespace-nowrap " + (ativa ? "border-laranja text-navy" : "border-transparent text-tinta hover:text-navy")}
+                    className={
+                      "cursor-grab border-b-[3px] px-3 py-1.5 text-sm font-bold whitespace-nowrap " +
+                      (ativa ? "border-laranja text-navy" : "border-transparent text-tinta hover:text-navy") +
+                      (arrastando === v.id ? " opacity-40" : "") +
+                      (sobre === v.id && arrastando !== v.id ? " bg-laranja-claro" : "")
+                    }
                   >
                     {v.nome}
                   </button>

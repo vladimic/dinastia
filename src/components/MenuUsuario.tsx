@@ -11,6 +11,7 @@ type Restauracao = {
   versoesExistentes: number;
   gruposAtualizados: number;
   cadastrosAtualizados: number;
+  visoesRestauradas?: number;
   erros: string[];
 };
 
@@ -161,7 +162,7 @@ function ImportarBackup({ onFechar }: { onFechar: () => void }) {
         <div className="flex flex-col gap-2 text-sm">
           <p>
             <strong>{res.versoesRepostas}</strong> versões repostas · <strong>{res.versoesExistentes}</strong> já existiam ·{" "}
-            <strong>{res.gruposAtualizados}</strong> grupos atualizados.
+            <strong>{res.gruposAtualizados}</strong> grupos atualizados · <strong>{res.visoesRestauradas ?? 0}</strong> visões do simulador.
           </p>
           {res.erros.length > 0 && (
             <ul className="max-h-40 overflow-auto text-[13px] text-[#9b1c1c]">

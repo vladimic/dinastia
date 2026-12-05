@@ -76,8 +76,8 @@ function Martelo() {
 }
 
 const GRADE = "grid gap-x-1.5";
-// 10,5 rem de rótulos + uma coluna por modalidade visível (a visão escolhida pode ocultar colunas)
-const modelo = (n: number) => ({ gridTemplateColumns: `10.5rem repeat(${n}, minmax(0,1fr))` });
+// 10,5 rem de rótulos + cinco colunas de largura fixa: ocultar uma modalidade não redimensiona o painel (o que sobra fica em branco à direita)
+const MODELO = { gridTemplateColumns: "10.5rem repeat(5, minmax(0,1fr))" };
 
 // botão − ou + do campo de parcelas (o limite de cada lance vem de `teto`)
 function Passo({ sinal, rotulo, desligado, aoClicar }: { sinal: string; rotulo: string; desligado: boolean; aoClicar: () => void }) {
@@ -213,15 +213,15 @@ function Grade({ colunas, aoMudarQtd, ocultos }: { colunas: Coluna[]; aoMudarQtd
   const linhasBaixo = linhasBaixoTodas.filter((l) => !linhaOculta(l.k));
 
   return (
-    <div className="rounded-2xl border border-borda bg-white p-2" style={{ minWidth: `${10.5 + colunas.length * 7.1}rem` }}>
-      <div className={GRADE} style={modelo(colunas.length)}>
+    <div className="min-w-[46rem] rounded-2xl border border-borda bg-white p-2">
+      <div className={GRADE} style={MODELO}>
         <div aria-hidden="true" />
         {colunas.map((c) => (
           <Cabecalho key={c.chave} c={c} aoMudarQtd={aoMudarQtd(c.tipo)} oculto={cabOculto} />
         ))}
       </div>
       {/* bloco LANCE: recurso da carta, recurso próprio e o total */}
-      {visiveis.length > 0 && <div className={GRADE + " border-b border-linha"} style={modelo(colunas.length)}>
+      {visiveis.length > 0 && <div className={GRADE + " border-b border-linha"} style={MODELO}>
         <div>
           <div className="flex h-full overflow-hidden rounded-l-lg border border-borda-campo">
             <div className="flex w-6 shrink-0 items-center justify-center bg-navy text-white">
@@ -268,7 +268,7 @@ function Grade({ colunas, aoMudarQtd, ocultos }: { colunas: Coluna[]; aoMudarQtd
           })}
       </div>}
       {linhasCima.map((l) => (
-        <div key={l.r} className={GRADE} style={modelo(colunas.length)}>
+        <div key={l.r} className={GRADE} style={MODELO}>
           <div className={rotulo + " border-b border-linha"}>{l.r}</div>
           {colunas.map((c) => {
             const msg = l.avisar ? aviso(c) : null;
@@ -281,7 +281,7 @@ function Grade({ colunas, aoMudarQtd, ocultos }: { colunas: Coluna[]; aoMudarQtd
         </div>
       ))}
       {!cabOculto("rodape") && (
-        <div className={GRADE + " py-1.5"} style={modelo(colunas.length)}>
+        <div className={GRADE + " py-1.5"} style={MODELO}>
           <div aria-hidden="true" />
           {colunas.map((c) => (
             <div key={c.chave} className={`flex min-h-[3.2rem] flex-col items-center justify-center rounded-md px-1.5 py-1 text-center ${FUNDO[c.tipo]}`}>
@@ -292,7 +292,7 @@ function Grade({ colunas, aoMudarQtd, ocultos }: { colunas: Coluna[]; aoMudarQtd
         </div>
       )}
       {linhasBaixo.map((l) => (
-        <div key={l.r} className={GRADE} style={modelo(colunas.length)}>
+        <div key={l.r} className={GRADE} style={MODELO}>
           <div className={rotulo + " rounded-md bg-linha text-navy"}>{l.r}</div>
           {colunas.map((c) => (
             <div key={c.chave} className={celula}>
@@ -510,7 +510,7 @@ export function Simulador({ hoje, padroes, ocultos = SEM_OCULTOS }: { hoje: stri
             {tipo ? `Parcela ${tipo.descricao}` : "Escolha o tipo de parcela no cabeçalho"}
             {veiculo ? "" : furo ? " · com furo" : " · sem furo"}
           </span>
-          <div className="pt-1">
+          {mostra("tipoParcela") && <div className="pt-1">
             {/* verde = o grupo oferece; laranja = o escolhido nesta simulação; o título é a frase "Parcela … · com furo" logo acima */}
             <div role="group" aria-label="Tipo de parcela" className="flex gap-1">
               {[...tipos]
@@ -540,7 +540,7 @@ export function Simulador({ hoje, padroes, ocultos = SEM_OCULTOS }: { hoje: stri
                   );
                 })}
             </div>
-          </div>
+          </div>}
           {planoSemDados && <p className="text-[11px] text-alerta">Este plano ainda não tem as fases cadastradas (vêm da importação do PDF).</p>}
           {base?.fases && (
             <p className="text-right text-[11px] text-tinta tabular-nums">
@@ -555,7 +555,7 @@ export function Simulador({ hoje, padroes, ocultos = SEM_OCULTOS }: { hoje: stri
               )}
             </p>
           )}
-          {!veiculo && <div className="flex items-center justify-between gap-2 pt-1">
+          {!veiculo && mostra("furo") && <div className="flex items-center justify-between gap-2 pt-1">
             <span className="text-[13px] text-tinta" id="furo-sim-rotulo">
               Pagamento com furo
             </span>
@@ -621,7 +621,7 @@ export function Simulador({ hoje, padroes, ocultos = SEM_OCULTOS }: { hoje: stri
               aria-valuetext={`${mesesContemplacao} meses`}
               className="h-5 w-full cursor-pointer accent-[#ff751f]"
             />
-            <div className="flex gap-1" role="group" aria-label="Atalhos de meses">
+            {mostra("atalhos") && <div className="flex gap-1" role="group" aria-label="Atalhos de meses">
               {/* os 7 prazos vêm do parâmetro global (Parâmetros globais › Imóveis e Veículos) */}
               {(veiculo ? padroes.contemplacaoPrazosVeic : padroes.contemplacaoPrazos).filter((m) => m <= maxMeses).map((m) => (
                 <button
@@ -637,7 +637,7 @@ export function Simulador({ hoje, padroes, ocultos = SEM_OCULTOS }: { hoje: stri
                   {m === 1 ? "01" : m}
                 </button>
               ))}
-            </div>
+            </div>}
           </div>
           {fidelidadeMeses !== null && mesesContemplacao < fidelidadeMeses && (
             <p className="text-[11px] text-tinta">Lance fidelidade só a partir de {fidelidadeMeses} meses.</p>

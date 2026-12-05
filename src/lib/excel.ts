@@ -27,6 +27,7 @@ export const TABELAS_EXCEL: { tabela: string; ordem: string[] }[] = [
   { tabela: "importacao_faltante", ordem: ["grupo_numero"] },
   { tabela: "lista_grupos", ordem: ["familia"] },
   { tabela: "usuario", ordem: ["cpf"] },
+  { tabela: "visao_simulador", ordem: ["usuario_email", "familia", "posicao"] },
 ];
 
 const LIMITE_CELULA = 32000; // o Excel aceita 32.767 caracteres por célula

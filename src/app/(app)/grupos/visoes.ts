@@ -52,3 +52,11 @@ export async function removerVisao(id: number): Promise<{ ok: boolean }> {
   const { error } = await supabase.from("visao_simulador").delete().eq("id", id);
   return { ok: !error };
 }
+
+/** Grava a nova ordem das abas (ids na ordem escolhida ao arrastar). */
+export async function reordenarVisoes(familia: string, ids: number[]): Promise<{ ok: boolean }> {
+  if (!familiaTemVisoes(familia) || !ids.every(Number.isInteger) || ids.length > MAX_VISOES) return { ok: false };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("reordenar_visoes", { p_familia: familia, p_ids: ids });
+  return { ok: !error };
+}
