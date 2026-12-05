@@ -2,6 +2,14 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0161",
+    data: "05/12/2026",
+    itens: [
+      "A barra de título da janela do Chrome (app instalado) e do celular passa a acompanhar a cor Principal de quem está logado, a mesma do menu lateral.",
+      "Barra de andamento do cabeçalho do grupo volta ao fundo anterior (a mudança da 0160 foi desfeita).",
+    ],
+  },
+  {
     numero: "0160",
     data: "05/12/2026",
     itens: [

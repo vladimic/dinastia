@@ -1,3 +1,4 @@
+import { CorDaJanela } from "./CorDaJanela";
 import { cssDoTema } from "@/lib/tema";
 import { temaDoUsuario } from "@/lib/temaServidor";
 
@@ -5,5 +6,10 @@ import { temaDoUsuario } from "@/lib/temaServidor";
 export async function TemaUsuario() {
   const { efetivo } = await temaDoUsuario();
   const css = cssDoTema(efetivo);
-  return css ? <style dangerouslySetInnerHTML={{ __html: css }} /> : null;
+  return (
+    <>
+      {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
+      <CorDaJanela cor={efetivo.p} />
+    </>
+  );
 }
