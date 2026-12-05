@@ -51,14 +51,13 @@ export function contraste(a: string, b: string) {
   return (alto + 0.05) / (baixo + 0.05);
 }
 
-/** Cores das modalidades nas colunas do simulador: variações da paleta (o usuário não as altera). */
-export function modalidades(t: Tema) {
-  // Sorteio: dourado (Apoio); Fixo: cinza claro; Lance limitado: bronze (Destaque escurecido); Livre: cinza médio; Fidelidade: taupe escuro.
-  const base = { sor: misturar(t.a, t.p, 0.1), fix: misturar(t.f, t.p, 0.2), lim: misturar(t.d, t.p, 0.55), liv: misturar(t.p, BRANCO, 0.4), fid: misturar(t.p, t.d, 0.3) };
+/** Cores das modalidades nas colunas do simulador (paleta "Terrosos", escolhida; o usuário não as altera). */
+const TERROSOS: Record<string, string> = { sor: "#7d8b78", fix: "#d9bf7c", lim: "#b9a99a", liv: "#a56a43", fid: "#5a4a3a" };
+export function modalidades() {
   const out: Record<string, string> = {};
-  for (const [k, c] of Object.entries(base)) {
+  for (const [k, c] of Object.entries(TERROSOS)) {
     out[`--m-${k}`] = c;
-    out[`--mf-${k}`] = misturar(c, BRANCO, k === "fid" ? 0.85 : 0.78);
+    out[`--mf-${k}`] = misturar(c, BRANCO, 0.8);
   }
   return out;
 }
@@ -90,7 +89,7 @@ export function derivar(t: Tema): Record<string, string> {
     "--color-chave-off": misturar(f, p, 0.1),
     "--color-barra": misturar(p, BRANCO, 0.45),
     "--color-lilas": misturar(p, BRANCO, 0.6),
-    ...modalidades(t),
+    ...modalidades(),
   };
 }
 

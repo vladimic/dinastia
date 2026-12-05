@@ -40,7 +40,6 @@ export function DadosGrupo() {
           Modo Edição ligado: cada alteração é gravada assim que você sai do campo. Desligue para voltar à leitura.
         </p>
       )}
-      {g.pdf && <VerPdf numero={g.numero} assembleia={g.pdf.assembleia} nome={g.pdf.nome} />}
       {/* informações · faixa de crédito · tipos de parcela · modalidades (informações e faixa mais estreitas) */}
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)_minmax(0,0.8fr)_minmax(0,1.35fr)]">
         <Informacoes />
@@ -122,7 +121,10 @@ function Informacoes() {
     <section className={caixa(editando)} aria-label="Informações do grupo">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-sm font-bold">Informações do grupo</h3>
-        <Status estado={estadoInfo} />
+        <div className="flex items-center gap-2">
+          <Status estado={estadoInfo} />
+          {g.pdf && <VerPdf numero={g.numero} assembleia={g.pdf.assembleia} nome={g.pdf.nome} />}
+        </div>
       </div>
       <dl className="m-0 grid grid-cols-2 gap-x-5 gap-y-3">
         <Campo rotulo="Participantes">
