@@ -484,14 +484,14 @@ Grupos para os quais não veio PDF na leitura da pasta e o administrador escolhe
 
 #### `visao_simulador`
 
-Visões do simulador de cada usuário (até 8 por família): o que fica oculto em colunas, linhas, cabeçalho das colunas e painel da esquerda. Cada usuário só enxerga as suas. Tela: Grupos e Tabelas › Simulador › Personalizar tela.
+Visões do simulador de cada usuário (até 8 por família): o que fica oculto em colunas, linhas, cabeçalho das colunas e painel da esquerda. Cada usuário só enxerga as suas (o administrador lê e repõe todas, para backup e exportação). Tela: Grupos e Tabelas › Simulador › Personalizar tela.
 
 | Campo | Tipo | Obrig. | Chave | Descrição |
 |---|---|---|---|---|
 | `id` | número | sim | PK | Identificador da visão. |
 | `usuario_email` | texto | sim | UK (com familia e posicao) | E-mail do login de quem criou a visão (preenchido sozinho). |
 | `familia` | texto | sim |  | Família do simulador (imoveis, veiculos, servicos, outros_bens): cada família tem as suas colunas e linhas. |
-| `posicao` | inteiro | sim |  | Ordem da aba, de 1 a 8, única por usuário e família. |
+| `posicao` | inteiro | sim |  | Ordem da aba, de 1 a 8 (a reordenação usa 9 a 16 por um instante), única por usuário e família. Muda ao arrastar a aba. |
 | `nome` | texto | sim |  | Nome da aba (padrão “Visão N”), até 22 caracteres. |
 | `descricao` | texto | sim |  | Texto livre que aparece ao passar o mouse sobre a aba, até 300 caracteres. |
 | `ocultos` | JSON | sim |  | O que fica oculto, por código: colunas, cabecalho, linhas e esquerda. Item novo do simulador nasce visível (só se guarda o que foi desligado). |

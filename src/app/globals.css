@@ -141,6 +141,17 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Personalizar tela aberto (tela larga): o menu da esquerda some e o conteúdo ganha uma margem do tamanho do painel (24 rem),
+   para o painel não cobrir os lances */
+@media (min-width: 1024px) {
+  html[data-personalizando] [data-menu-lateral] {
+    display: none;
+  }
+  html[data-personalizando] [data-conteudo] {
+    padding-right: 24rem;
+  }
+}
+
 /* lista de grupos aberta: oculta Dados do grupo e Simulador (o estado deles é mantido) */
 html[data-lista-aberta] [data-oculta-com-lista] {
   display: none;

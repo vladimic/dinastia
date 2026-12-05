@@ -2,6 +2,17 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0155",
+    data: "05/12/2026",
+    itens: [
+      "Personalizar tela: ao abrir, o menu da esquerda some e o conteúdo da página ganha uma margem do tamanho do painel, para o painel não ficar por cima dos lances (tela larga). O fundo escuro atrás do painel saiu: a simulação aparece mudando enquanto você marca.",
+      "Ocultar uma modalidade não redimensiona mais o painel: as colunas mantêm a largura de sempre, ficam encostadas à esquerda e o espaço à direita fica em branco.",
+      "Backup e exportação: as visões do simulador de todos os usuários entram no backup (e voltam ao restaurar) e na exportação para Excel.",
+      "Personalizar tela: o nome da visão fica alinhado à esquerda. Novos itens para ocultar no painel da esquerda: barra de tipos de parcela, barra do pagamento com furo (imóveis) e barra de atalhos da contemplação (01, 12, 24…).",
+      "Visões: dá para arrastar a aba de uma visão, na horizontal, para mudar a ordem; a ordem fica gravada.",
+    ],
+  },
+  {
     numero: "0154",
     data: "04/12/2026",
     itens: [

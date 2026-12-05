@@ -41,6 +41,14 @@ export function PersonalizarVisao({ visao, familia, aoMudar, aoRemover, aoFechar
     },
     [familia],
   );
+  // com o painel aberto, o menu da esquerda some e o conteúdo da página ganha uma margem do tamanho do painel (globals.css),
+  // para o painel não ficar por cima dos lances
+  useEffect(() => {
+    document.documentElement.dataset.personalizando = "";
+    return () => {
+      delete document.documentElement.dataset.personalizando;
+    };
+  }, []);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && aoFechar();
     document.addEventListener("keydown", esc);
@@ -61,7 +69,6 @@ export function PersonalizarVisao({ visao, familia, aoMudar, aoRemover, aoFechar
 
   return (
     <>
-      <div className="fixed inset-0 z-30 bg-navy/25" onClick={aoFechar} aria-hidden="true" />
       <aside role="dialog" aria-label="Personalizar tela" className="fixed inset-y-0 right-0 z-40 flex w-[min(24rem,100%)] flex-col gap-4 overflow-y-auto border-l border-borda-campo bg-white p-4 shadow-[-18px_0_40px_rgba(13,5,64,0.18)]">
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="text-base font-bold">Personalizar tela</h2>
@@ -72,7 +79,7 @@ export function PersonalizarVisao({ visao, familia, aoMudar, aoRemover, aoFechar
 
         <label className="flex flex-col gap-1 text-[12px] font-bold text-tinta">
           Nome da visão
-          <input className="campo-sm text-left!" maxLength={22} value={rascunho.nome} onChange={(e) => mudar({ nome: e.target.value })} />
+          <input className="campo-sm" style={{ textAlign: "left" }} maxLength={22} value={rascunho.nome} onChange={(e) => mudar({ nome: e.target.value })} />
         </label>
         <label className="flex flex-col gap-1 text-[12px] font-bold text-tinta">
           Descrição (aparece ao passar o mouse na aba)
@@ -108,7 +115,7 @@ export function PersonalizarVisao({ visao, familia, aoMudar, aoRemover, aoFechar
             ))}
           </fieldset>
         ))}
-        <p className="text-[11px] leading-snug text-tinta">Crédito contratado, parcela antes da contemplação, contemplação em, tipo de parcela e furo ficam sempre visíveis: eles alimentam a conta.</p>
+        <p className="text-[11px] leading-snug text-tinta">Crédito contratado, parcela antes da contemplação e o campo de meses da contemplação ficam sempre visíveis: eles alimentam a conta.</p>
 
         <div className="sticky bottom-0 mt-auto flex flex-col gap-2 border-t border-linha bg-white pt-3">
           {confirmaRemover ? (

@@ -88,6 +88,7 @@ export function Sidebar({ rodape, admin = false }: { rodape: ReactNode; admin?: 
 
   return (
     <nav
+      data-menu-lateral
       aria-label="Menu principal"
       className="flex max-w-full flex-[1_1_248px] flex-col gap-6 bg-navy px-[18px] py-7 text-[#e9e6f5] lg:max-w-[260px]"
     >

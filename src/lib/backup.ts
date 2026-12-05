@@ -43,7 +43,7 @@ async function todas(supabase: SupabaseClient, tabela: string, select = "*", ord
 }
 
 export async function exportarBackup(supabase: SupabaseClient, email: string) {
-  const [parametros, indices, tiposContemplacao, tiposParcela, grupos, versoes] = await Promise.all([
+  const [parametros, indices, tiposContemplacao, tiposParcela, grupos, versoes, visoes] = await Promise.all([
     todas(supabase, "parametros_gerais"),
     todas(supabase, "indice_correcao", "*", "sigla"),
     todas(supabase, "tipo_contemplacao", "*", "codigo"),
@@ -62,6 +62,8 @@ export async function exportarBackup(supabase: SupabaseClient, email: string) {
          itens:grupo_sequencia(ordem, tipo, quantidade))`,
       "id",
     ),
+    // visões do simulador de todos os usuários (o administrador as lê; só ele exporta)
+    todas(supabase, "visao_simulador", "usuario_email, familia, posicao, nome, descricao, ocultos", "usuario_email"),
   ]);
 
   return {
@@ -76,8 +78,9 @@ export async function exportarBackup(supabase: SupabaseClient, email: string) {
       indices: indices.length,
       tipos_contemplacao: tiposContemplacao.length,
       tipos_parcela: tiposParcela.length,
+      visoes: visoes.length,
     },
-    dados: { parametros, indices, tiposContemplacao, tiposParcela, grupos, versoes },
+    dados: { parametros, indices, tiposContemplacao, tiposParcela, grupos, versoes, visoes },
   };
 }
 
@@ -88,6 +91,7 @@ export type ResultadoRestauracao = {
   versoesExistentes: number;
   gruposAtualizados: number;
   cadastrosAtualizados: number;
+  visoesRestauradas: number;
   erros: string[];
 };
 
@@ -121,6 +125,7 @@ export async function restaurarBackup(supabase: SupabaseClient, b: Backup, email
     versoesExistentes: 0,
     gruposAtualizados: 0,
     cadastrosAtualizados: 0,
+    visoesRestauradas: 0,
     erros: [],
   };
   const d = b.dados;
@@ -229,6 +234,15 @@ export async function restaurarBackup(supabase: SupabaseClient, b: Backup, email
     const { error } = await supabase.from("grupo").upsert(lote, { onConflict: "numero" });
     if (error) r.erros.push(`grupos: ${error.message}`);
     else r.gruposAtualizados += lote.length;
+  }
+
+  // 4) visões do simulador de cada usuário (backups antigos não as trazem)
+  const visoes = Array.isArray((d as { visoes?: unknown }).visoes) ? ((d as { visoes: Linha[] }).visoes) : [];
+  for (let i = 0; i < visoes.length; i += 200) {
+    const lote = visoes.slice(i, i + 200).map((v) => ({ usuario_email: v.usuario_email, familia: v.familia, posicao: v.posicao, nome: v.nome, descricao: v.descricao ?? "", ocultos: v.ocultos ?? {} }));
+    const { error } = await supabase.from("visao_simulador").upsert(lote, { onConflict: "usuario_email,familia,posicao" });
+    if (error) r.erros.push(`visões do simulador: ${error.message}`);
+    else r.visoesRestauradas += lote.length;
   }
 
   return r;
