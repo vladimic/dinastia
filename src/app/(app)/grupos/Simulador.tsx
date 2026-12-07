@@ -679,9 +679,6 @@ export function Simulador({ hoje, padroes, ocultos = SEM_OCULTOS }: { hoje: stri
               ))}
             </div>}
           </div>
-          {fidelidadeMeses !== null && mesesContemplacao < fidelidadeMeses && (
-            <p className="text-[11px] text-tinta">Lance fidelidade só a partir de {fidelidadeMeses} meses.</p>
-          )}
         </Bloco>
 
         {(mostra("fid") || mostra("taxa") || mostra(veiculo ? "categoria" : "parcLance")) && (

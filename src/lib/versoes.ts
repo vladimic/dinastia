@@ -2,6 +2,13 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0165",
+    data: "07/12/2026",
+    itens: [
+      "Simulador: sai o aviso “Lance fidelidade só a partir de N meses” embaixo da régua de meses (a informação continua em Informações complementares e na própria coluna Fidelidade).",
+    ],
+  },
+  {
     numero: "0164",
     data: "07/12/2026",
     itens: [
