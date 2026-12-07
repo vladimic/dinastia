@@ -2,6 +2,13 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0164",
+    data: "07/12/2026",
+    itens: [
+      "Simulador, Contemplação em X meses: o campo de digitar ficou um pouco menor e ganhou os botões − e + ao lado de “meses” para subir ou descer um mês por vez (de 1 até o fim do grupo).",
+    ],
+  },
+  {
     numero: "0163",
     data: "07/12/2026",
     itens: [
