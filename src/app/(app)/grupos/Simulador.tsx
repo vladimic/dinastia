@@ -234,6 +234,7 @@ function Grade({ colunas, aoMudarQtd, ocultos }: { colunas: Coluna[]; aoMudarQtd
     { k: "cmensal", r: "Custo Mensal", v: (c) => (c.calc?.custoMensal == null ? "—" : p2(c.calc.custoMensal * 100)) },
     { k: "canual", r: "Custo Anual", v: (c) => (c.calc?.custoAnual == null ? "—" : p2(c.calc.custoAnual * 100)) },
     { k: "liquido", r: "Crédito - Lance com Recurso Próprio", v: (c) => dinheiro(c.calc?.creditoMenosProprio) },
+    { k: "dinheiroNovo", r: "Crédito - Lance com Recurso Próprio - Valor Investido", v: (c) => dinheiro(c.calc?.dinheiroNovo) },
   ];
   const linhasBaixo = linhasBaixoTodas.filter((l) => !linhaOculta(l.k));
 

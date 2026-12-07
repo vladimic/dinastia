@@ -29,6 +29,7 @@ const LINHAS: ItemVisao[] = [
   { k: "cmensal", n: "Custo Mensal" },
   { k: "canual", n: "Custo Anual" },
   { k: "liquido", n: "Crédito - Lance com Recurso Próprio" },
+  { k: "dinheiroNovo", n: "Crédito - Lance com Recurso Próprio - Valor Investido" },
 ];
 
 const CABECALHO: ItemVisao[] = [
