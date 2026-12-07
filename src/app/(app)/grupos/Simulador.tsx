@@ -626,9 +626,23 @@ export function Simulador({ hoje, padroes, ocultos = SEM_OCULTOS }: { hoje: stri
                 inputMode="numeric"
                 value={meses}
                 onChange={(e) => setMeses(e.target.value.replace(/\D/g, "").slice(0, 3))}
-                className={"w-[3.5ch] border-b-2 border-borda-campo bg-transparent text-laranja tracking-tight normal-case outline-none focus:border-laranja " + GRANDE}
+                className={"w-[3ch] border-b-2 border-borda-campo bg-transparent text-laranja tracking-tight normal-case outline-none focus:border-laranja " + GRANDE}
               />
               <span className="text-[15px] font-bold tracking-normal text-laranja normal-case">meses</span>
+              <span className="flex gap-1 self-center" role="group" aria-label="Ajustar os meses de contemplação">
+                {([-1, 1] as const).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setMeses(String(Math.min(maxMeses, Math.max(1, mesesContemplacao + d))))}
+                    disabled={d < 0 ? mesesContemplacao <= 1 : mesesContemplacao >= maxMeses}
+                    aria-label={d < 0 ? "Diminuir um mês" : "Aumentar um mês"}
+                    className="flex h-6 w-6 items-center justify-center rounded-md border border-borda-campo bg-white text-[15px] leading-none font-bold tracking-normal text-navy normal-case hover:border-navy disabled:opacity-40 disabled:hover:border-borda-campo"
+                  >
+                    {d < 0 ? "−" : "+"}
+                  </button>
+                ))}
+              </span>
             </span>
           }
         >
