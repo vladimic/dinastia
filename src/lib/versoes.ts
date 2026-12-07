@@ -2,6 +2,13 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0163",
+    data: "07/12/2026",
+    itens: [
+      "Simulador: nova linha logo abaixo de Crédito - Lance com Recurso Próprio: Crédito - Lance com Recurso Próprio - Valor Investido (o dinheiro novo da operação) = crédito disponível após a contemplação − lance com recurso próprio − valor investido (parcelas pagas até a contemplação). Aparece em todas as colunas, inclusive no Sorteio, e pode ser ocultada em Personalizar tela (nas visões já salvas ela nasce visível).",
+    ],
+  },
+  {
     numero: "0162",
     data: "06/12/2026",
     itens: [

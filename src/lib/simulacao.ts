@@ -158,6 +158,8 @@ export type Coluna = {
   lanceTotal: number;
   /** crédito disponível após a contemplação − lance com recurso próprio */
   creditoMenosProprio: number;
+  /** crédito disponível após a contemplação − lance com recurso próprio − valor investido: o dinheiro novo da operação */
+  dinheiroNovo: number;
   /** lance com recurso próprio ÷ crédito contratado, em pontos (42,3 = 42,3%) */
   proprioPct: number;
   /** taxa mensal que iguala o crédito líquido (crédito − lance próprio − parcelas já pagas) às parcelas após a contemplação (função TAXA); nulo se não houver taxa positiva */
@@ -218,6 +220,7 @@ function montarColuna(base: Base, credito: number, totalLance: number, recursoCa
     valorInvestido: base.totalPago,
     lanceTotal: totalLance,
     creditoMenosProprio,
+    dinheiroNovo: creditoMenosProprio - base.totalPago,
     proprioPct: credito > 0 ? (recursoProprio / credito) * 100 : 0,
     custoMensal,
     custoAnual: custoMensal === null ? null : Math.pow(1 + custoMensal, 12) - 1,
