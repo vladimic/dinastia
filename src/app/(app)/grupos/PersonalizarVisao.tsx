@@ -25,7 +25,7 @@ export function PersonalizarVisao({ visao, familia, aoMudar, aoRemover, aoFechar
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       iniciar(async () => {
-        const r = await salvarVisao(v.id, familia, { nome: v.nome, descricao: v.descricao, ocultos: v.ocultos });
+        const r = await salvarVisao(v.id, { nome: v.nome, descricao: v.descricao, ocultos: v.ocultos });
         setEstado(r.ok ? "salvo" : r.erro);
       });
     }, 450);
@@ -36,7 +36,7 @@ export function PersonalizarVisao({ visao, familia, aoMudar, aoRemover, aoFechar
       if (timer.current) {
         clearTimeout(timer.current);
         const v = ultima.current;
-        void salvarVisao(v.id, familia, { nome: v.nome, descricao: v.descricao, ocultos: v.ocultos });
+        void salvarVisao(v.id, { nome: v.nome, descricao: v.descricao, ocultos: v.ocultos });
       }
     },
     [familia],
@@ -65,7 +65,12 @@ export function PersonalizarVisao({ visao, familia, aoMudar, aoRemover, aoFechar
     const ocultos: Ocultos = { ...rascunho.ocultos, [g]: ligado ? lista : [...lista, k] };
     mudar({ ocultos });
   };
-  const todos = (g: GrupoVisao, ligar: boolean) => mudar({ ocultos: { ...rascunho.ocultos, [g]: ligar ? [] : reg[g].map((i) => i.k) } });
+  // marcar/desmarcar todas mexe só nos itens desta família; os códigos das outras famílias ficam como estão
+  const todos = (g: GrupoVisao, ligar: boolean) => {
+    const meus = new Set(reg[g].map((i) => i.k));
+    const outros = rascunho.ocultos[g].filter((x) => !meus.has(x));
+    mudar({ ocultos: { ...rascunho.ocultos, [g]: ligar ? outros : [...outros, ...meus] } });
+  };
 
   return (
     <>

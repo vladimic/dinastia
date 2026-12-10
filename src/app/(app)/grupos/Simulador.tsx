@@ -5,7 +5,7 @@ import type { Modalidade } from "@/lib/grupos";
 import { CHAVE_VISUAL, calcularBase, calcularColuna, calcularColunaPct, type Coluna as Calc, type PadroesSimulador, type PlanoFases, type TipoLance } from "@/lib/simulacao";
 import { useSimulacao } from "./SimulacaoContext";
 import { useDados } from "./GrupoDetalhe";
-import { SEM_OCULTOS, type Ocultos } from "@/lib/visoes";
+import { SEM_OCULTOS, codigoVisao, type Ocultos } from "@/lib/visoes";
 
 // Simulador do grupo: os cálculos vêm de src/lib/simulacao.ts, com os parâmetros numa coluna à esquerda
 // e a grade de resultados à direita.
@@ -484,7 +484,7 @@ export function Simulador({ hoje, padroes, ocultos = SEM_OCULTOS }: { hoje: stri
         })
       : null;
 
-  const colunas: Coluna[] = (veiculo ? COLUNAS_VEICULO : COLUNAS).filter((c) => !ocultos.colunas.includes(c.tipo)).map((c) => {
+  const colunas: Coluna[] = (veiculo ? COLUNAS_VEICULO : COLUNAS).filter((c) => !ocultos.colunas.includes(codigoVisao(c.tipo))).map((c) => {
     const m = porTipo.get(c.tipo);
     const oferecido = c.tipo === "SOR" || Boolean(m);
     const bloqueio =
