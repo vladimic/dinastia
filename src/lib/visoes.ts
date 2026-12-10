@@ -70,8 +70,8 @@ export const REGISTRO: Record<string, Record<GrupoVisao, ItemVisao[]>> = {
   veiculos: {
     colunas: [
       { k: "SOR", n: "Sorteio", cor: COR.SOR },
-      { k: "F25", n: "Lance Fixo 25%", cor: COR.FIX },
-      { k: "F40", n: "Lance Fixo 40%", cor: COR.LIM },
+      { k: "FIX", n: "Lance Fixo 25%", cor: COR.FIX },
+      { k: "LIM", n: "Lance Fixo 40%", cor: COR.LIM },
       { k: "LIV", n: "Lance Livre", cor: COR.LIV },
       { k: "FID", n: "Lance Fidelidade", cor: COR.FID },
     ],
@@ -94,16 +94,26 @@ export const REGISTRO: Record<string, Record<GrupoVisao, ItemVisao[]>> = {
 export const familiaTemVisoes = (familia: string) => familia in REGISTRO;
 export const SEM_OCULTOS: Ocultos = { colunas: [], cabecalho: [], linhas: [], esquerda: [] };
 
-/** Mantém só os códigos que existem hoje na família (itens retirados do simulador somem sozinhos). */
-export function limparOcultos(familia: string, bruto: unknown): Ocultos {
-  const reg = REGISTRO[familia];
+/** Veículos usam F25 e F40 nas colunas; na visão (que vale para todas as famílias) o Fixo 25% é o FIX e o Fixo 40% é o LIM. */
+export const CODIGO_VISAO: Record<string, string> = { F25: "FIX", F40: "LIM" };
+export const codigoVisao = (tipo: string) => CODIGO_VISAO[tipo] ?? tipo;
+
+/** Códigos válidos em qualquer família (a visão guarda os de todas; a tela de cada família só mostra os seus). */
+const VALIDOS: Record<GrupoVisao, Set<string>> = (() => {
+  const out = { colunas: new Set<string>(), cabecalho: new Set<string>(), linhas: new Set<string>(), esquerda: new Set<string>() };
+  for (const reg of Object.values(REGISTRO)) for (const g of Object.keys(out) as GrupoVisao[]) for (const i of reg[g]) out[g].add(i.k);
+  return out;
+})();
+
+/** Mantém só os códigos que existem hoje em alguma família (itens retirados do simulador somem sozinhos). */
+export function limparOcultos(bruto: unknown): Ocultos {
   const out: Ocultos = { colunas: [], cabecalho: [], linhas: [], esquerda: [] };
-  if (!reg || typeof bruto !== "object" || bruto === null) return out;
+  if (typeof bruto !== "object" || bruto === null) return out;
   for (const g of Object.keys(out) as GrupoVisao[]) {
     const lista = (bruto as Record<string, unknown>)[g];
     if (!Array.isArray(lista)) continue;
-    const validos = new Set(reg[g].map((i) => i.k));
-    out[g] = [...new Set(lista.filter((x): x is string => typeof x === "string" && validos.has(x)))];
+    const texto = lista.filter((x): x is string => typeof x === "string").map((x) => (g === "colunas" ? codigoVisao(x) : x));
+    out[g] = [...new Set(texto.filter((x) => VALIDOS[g].has(x)))];
   }
   return out;
 }

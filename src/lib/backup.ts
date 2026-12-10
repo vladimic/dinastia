@@ -63,7 +63,7 @@ export async function exportarBackup(supabase: SupabaseClient, email: string) {
       "id",
     ),
     // visões do simulador de todos os usuários (o administrador as lê; só ele exporta)
-    todas(supabase, "visao_simulador", "usuario_email, familia, posicao, nome, descricao, ocultos", "usuario_email"),
+    todas(supabase, "visao_simulador", "usuario_email, posicao, nome, descricao, ocultos", "usuario_email"),
     // cores de cada usuário (só as personalizadas; o administrador lê todas)
     todas(supabase, "usuario", "email, tema", "email"),
   ]);
@@ -243,10 +243,25 @@ export async function restaurarBackup(supabase: SupabaseClient, b: Backup, email
   }
 
   // 4) visões do simulador de cada usuário (backups antigos não as trazem)
-  const visoes = Array.isArray((d as { visoes?: unknown }).visoes) ? ((d as { visoes: Linha[] }).visoes) : [];
+  const visoesBruto = Array.isArray((d as { visoes?: unknown }).visoes) ? ((d as { visoes: Linha[] }).visoes) : [];
+  // as visões agora valem para todas as famílias (0046): backups antigos trazem `familia`,
+  // então ordena (imóveis primeiro) e renumera de 1 a 8 por usuário
+  const porUsuario = new Map<string, Linha[]>();
+  for (const v of visoesBruto) {
+    const email = String(v.usuario_email ?? "").toLowerCase();
+    if (!email) continue;
+    porUsuario.set(email, [...(porUsuario.get(email) ?? []), v]);
+  }
+  const visoes: Linha[] = [];
+  for (const [email, lista] of porUsuario) {
+    lista
+      .sort((a, b) => Number(b.familia === "imoveis") - Number(a.familia === "imoveis") || Number(a.posicao) - Number(b.posicao))
+      .slice(0, 8)
+      .forEach((v, i) => visoes.push({ ...v, usuario_email: email, posicao: i + 1 }));
+  }
   for (let i = 0; i < visoes.length; i += 200) {
-    const lote = visoes.slice(i, i + 200).map((v) => ({ usuario_email: v.usuario_email, familia: v.familia, posicao: v.posicao, nome: v.nome, descricao: v.descricao ?? "", ocultos: v.ocultos ?? {} }));
-    const { error } = await supabase.from("visao_simulador").upsert(lote, { onConflict: "usuario_email,familia,posicao" });
+    const lote = visoes.slice(i, i + 200).map((v) => ({ usuario_email: v.usuario_email, posicao: v.posicao, nome: v.nome, descricao: v.descricao ?? "", ocultos: v.ocultos ?? {} }));
+    const { error } = await supabase.from("visao_simulador").upsert(lote, { onConflict: "usuario_email,posicao" });
     if (error) r.erros.push(`visões do simulador: ${error.message}`);
     else r.visoesRestauradas += lote.length;
   }

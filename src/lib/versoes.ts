@@ -2,6 +2,16 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0166",
+    data: "10/12/2026",
+    itens: [
+      "Simulador, Personalizar tela: as visões agora valem para todas as famílias (imóveis, veículos, serviços e outros bens), não mais uma coleção por família. O limite de 8 visões passa a ser por usuário.",
+      "Nos veículos, a coluna Lance Fixo 25% usa a escolha de “Fixo” e a Lance Fixo 40% usa a de “Limitado”; itens que só existem em uma família são ignorados nas outras. Marcar todas/desmarcar não mexe nos itens das outras famílias.",
+      "Correção: o administrador não vê mais as visões de outros usuários na própria lista.",
+      "Backup/restauração e dicionário de dados acompanham a mudança (backups antigos são convertidos: imóveis primeiro, posições 1 a 8).",
+    ],
+  },
+  {
     numero: "0165",
     data: "07/12/2026",
     itens: [

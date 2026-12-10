@@ -96,7 +96,7 @@ function Conteudo({ grupo: g, familiaNome, indices, hoje, padroes, abaInicial, v
   const visaoAtiva = visoes.find((v) => v.id === visaoId) ?? null;
   async function novaVisao() {
     setMsgVisao(null);
-    const r = await criarVisao(g.familia, visaoAtiva?.ocultos ?? SEM_OCULTOS); // copia a visão em que você está
+    const r = await criarVisao(visaoAtiva?.ocultos ?? SEM_OCULTOS); // copia a visão em que você está
     if (!r.ok) return setMsgVisao(r.erro);
     setVisoes((vs) => [...vs, r.visao].sort((a, b) => a.posicao - b.posicao));
     setVisaoId(r.visao.id);
@@ -115,7 +115,7 @@ function Conteudo({ grupo: g, familiaNome, indices, hoje, padroes, abaInicial, v
     if (de < 0 || para < 0) return;
     ordem.splice(para, 0, ordem.splice(de, 1)[0]);
     setVisoes(ordem.map((v, i) => ({ ...v, posicao: i + 1 })));
-    const r = await reordenarVisoes(g.familia, ordem.map((v) => v.id));
+    const r = await reordenarVisoes(ordem.map((v) => v.id));
     if (!r.ok) {
       setVisoes(anterior);
       setMsgVisao("Não foi possível mudar a ordem. Tente de novo.");
