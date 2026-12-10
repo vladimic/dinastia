@@ -2,6 +2,13 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0168",
+    data: "10/12/2026",
+    itens: [
+      "Simulador: nas abas das visões, a linha de baixo agora fecha as fichas que não estão selecionadas; a ficha selecionada continua aberta para o conteúdo.",
+    ],
+  },
+  {
     numero: "0167",
     data: "10/12/2026",
     itens: [
