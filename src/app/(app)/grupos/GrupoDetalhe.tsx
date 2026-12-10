@@ -277,8 +277,8 @@ function Conteudo({ grupo: g, familiaNome, indices, hoje, padroes, abaInicial, v
                       trocarAba("simulador");
                     }}
                     className={
-                      "mt-1 cursor-grab self-end rounded-t-lg border px-3 py-1 text-sm font-bold whitespace-nowrap " +
-                      (ativa ? "border-borda border-b-creme border-t-[3px] border-t-laranja bg-creme text-navy" : "border-borda bg-lavanda text-tinta hover:text-navy") +
+                      "cursor-grab rounded-t-lg border border-t-[3px] px-3 pt-[3px] pb-2 text-sm font-bold whitespace-nowrap " +
+                      (ativa ? "border-borda border-b-creme border-t-laranja bg-creme text-navy" : "border-borda border-t-lavanda bg-lavanda text-tinta hover:text-navy") +
                       (arrastando === v.id ? " opacity-40" : "") +
                       (sobre === v.id && arrastando !== v.id ? " bg-laranja-claro" : "")
                     }
