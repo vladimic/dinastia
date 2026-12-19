@@ -2,6 +2,13 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0176",
+    data: "19/12/2026",
+    itens: [
+      "Edição em lote de veículos: as colunas 6, 12, 18, 24 e AC agora são chaves que ligam e desligam a parcela reduzida do grupo. O grupo tem uma reduzida só: ligar uma opção desliga a outra, e desligar a ativa tira a reduzida. Já em duas fases, troca só a quantidade e mantém o % e o prazo do plano; grupo sem reduzida (ou em AC) que passa para N parcelas entra com 0,60% (Plano 50) e prazo total = prazo do grupo.",
+    ],
+  },
+  {
     numero: "0175",
     data: "19/12/2026",
     itens: [
