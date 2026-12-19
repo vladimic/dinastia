@@ -37,7 +37,7 @@ export async function hashesJaLidos(hashes: string[]): Promise<string[]> {
   return [...conhecidos];
 }
 
-export type ResumoLote = { lidos: number; novos: number; novasAssembleias: number; semMudanca: number; comDiferencas: number; ignorados: number; erros: number };
+export type ResumoLote = { lidos: number; novos: number; novasAssembleias: number; semMudanca: number; comDiferencas: number; ignorados: number; erros: number; aplicadosDireto: number };
 
 // Dois PDFs do mesmo grupo e assembleia são "o mesmo" quando trazem os mesmos dados que o Dinastia guarda;
 // o que a base não guarda (plano de antecipado, valores das parcelas) não conta (ex.: "GRUPO 540 - 1%" e "- 2%").
@@ -55,7 +55,7 @@ export async function registrarLeituras(leiturasLidas: Leitura[], falhas: { arqu
   if (!email) return NEGADO;
   const supabase = await createClient();
   const leituras = Array.isArray(leiturasLidas) ? leiturasLidas : [];
-  const resumo: ResumoLote = { lidos: leituras.length + falhas.length, novos: 0, novasAssembleias: 0, semMudanca: 0, comDiferencas: 0, ignorados: 0, erros: 0 };
+  const resumo: ResumoLote = { lidos: leituras.length + falhas.length, novos: 0, novasAssembleias: 0, semMudanca: 0, comDiferencas: 0, ignorados: 0, erros: 0, aplicadosDireto: 0 };
 
   if (!Array.isArray(leituras) || !Array.isArray(falhas) || leituras.length + falhas.length > 100) return { ok: false, erro: "Lote de leituras inválido." };
 
@@ -106,6 +106,8 @@ export async function registrarLeituras(leiturasLidas: Leitura[], falhas: { arqu
     }
   }
 
+  // nova assembleia sem nenhuma diferença (só mudou a assembleia): entra na base direto, sem pedir decisão
+  const diretos: { hash: string; grupo: number }[] = [];
   try {
     for (const f of falhas) {
       resumo.erros++;
@@ -146,11 +148,20 @@ export async function registrarLeituras(leiturasLidas: Leitura[], falhas: { arqu
       else if (c.tipo === "nova_assembleia") resumo.novasAssembleias++;
       if (diffs.length) resumo.comDiferencas++;
       await gravar({ ...base, situacao: "pendente", tipo: c.tipo }, diffs);
+      if (c.tipo === "nova_assembleia" && !diffs.length) diretos.push({ hash: l.hash, grupo: Number(l.numero) });
     }
   } catch (e) {
     return { ok: false, erro: "Não foi possível registrar a leitura: " + ((e as { message?: string }).message ?? "erro no banco") };
   }
+  if (diretos.length) {
+    try {
+      resumo.aplicadosDireto = await aplicarDiretos(supabase, diretos, email);
+    } catch {
+      /* não aplicou: os itens seguem como "prontos" na tela, para aplicar com o botão */
+    }
+  }
   revalidatePath("/importar");
+  if (resumo.aplicadosDireto) revalidatePath("/grupos");
   return { ok: true, resumo };
 }
 
@@ -346,7 +357,36 @@ async function aplicarUm(supabase: Awaited<ReturnType<typeof createClient>>, ite
   return { rejeitado: false };
 }
 
-export async function aplicarItens(ids: number[]): Promise<{ ok: true; aplicados: number; falhas: { arquivo: string; motivo: string }[] } | Falha> {
+/** Aplica direto os itens sem diferença. Se o mesmo grupo tem outro PDF pendente, deixa para o administrador (a ordem das assembleias importa). */
+async function aplicarDiretos(supabase: Awaited<ReturnType<typeof createClient>>, diretos: { hash: string; grupo: number }[], email: string): Promise<number> {
+  const grupos = [...new Set(diretos.map((d) => d.grupo))];
+  const { data } = await supabase.from("importacao_item").select("id, hash_sha256, arquivo, grupo_numero, assembleia_numero, leitura, situacao, tipo").in("grupo_numero", grupos).eq("situacao", "pendente");
+  const pendentes = (data ?? []) as ItemLinha[];
+  const hashes = new Set(diretos.map((d) => d.hash));
+  const porGrupo = new Map<number, number>();
+  for (const i of pendentes) porGrupo.set(i.grupo_numero, (porGrupo.get(i.grupo_numero) ?? 0) + 1);
+  const itens = pendentes.filter((i) => hashes.has(i.hash_sha256) && porGrupo.get(i.grupo_numero) === 1);
+  let aplicados = 0;
+  for (const item of itens) {
+    const r = await aplicarUm(supabase, item, email);
+    if (!("erro" in r) && !r.rejeitado) aplicados++;
+  }
+  if (aplicados > 0) await refazerTodasAsListas(supabase);
+  return aplicados;
+}
+
+/** Atualiza as listas de grupos depois de aplicar vários itens (feito uma vez só no fim). */
+export async function refazerListas(): Promise<{ ok: true } | Falha> {
+  if (!(await quem())) return NEGADO;
+  const supabase = await createClient();
+  await refazerTodasAsListas(supabase);
+  revalidatePath("/importar");
+  revalidatePath("/grupos");
+  return { ok: true };
+}
+
+/** `refazer` falso: quem chama aplica um a um (para mostrar o andamento) e chama refazerListas() no fim. */
+export async function aplicarItens(ids: number[], refazer = true): Promise<{ ok: true; aplicados: number; falhas: { arquivo: string; motivo: string }[] } | Falha> {
   const email = await quem();
   if (!email) return NEGADO;
   const supabase = await createClient();
@@ -360,7 +400,7 @@ export async function aplicarItens(ids: number[]): Promise<{ ok: true; aplicados
     if ("erro" in r) falhas.push({ arquivo: item.arquivo, motivo: r.erro });
     else if (!r.rejeitado) aplicados++;
   }
-  if (aplicados > 0) await refazerTodasAsListas(supabase); // a lista de grupos só muda aqui
+  if (aplicados > 0 && refazer) await refazerTodasAsListas(supabase); // a lista de grupos só muda aqui
   revalidatePath("/importar");
   revalidatePath("/grupos");
   return { ok: true, aplicados, falhas };

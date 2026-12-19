@@ -52,7 +52,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/importar">
 
   const [{ data: parametros, error }, itens, pendentesDif] = await Promise.all([
     supabase.from("parametros_gerais").select("*").eq("id", 1).maybeSingle(),
-    todas<{ id: number; situacao: string }>((a, b) => supabase.from("importacao_item").select("id, situacao").order("id").range(a, b)),
+    todas<{ id: number; situacao: string; grupo_numero: number | null }>((a, b) => supabase.from("importacao_item").select("id, situacao, grupo_numero").order("id").range(a, b)),
     todas<{ id: number; item_id: number; escopo: string; campo: string }>((a, b) => supabase.from("importacao_diferenca").select("id, item_id, escopo, campo").eq("decisao", "pendente").order("id").range(a, b)),
   ]);
   if (error) throw error;
@@ -106,7 +106,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/importar">
       {faltantes.map((f) => (
         <PainelFaltantes key={f.familia} familiaNome={nomeFamilia(f.familia)} dataRef={f.dataRef as string} pdfsNaData={f.pdfsNaData} faltantes={f.faltantes} />
       ))}
-      <PainelDecisoes contagens={contagens} agregados={agregados} itens={lista} filtro={filtro} tipoSel={tipoSel} pagina={Math.min(pagina, totalPaginas)} totalPaginas={totalPaginas} idsProntos={prontos.map((i) => i.id)} />
+      <PainelDecisoes contagens={contagens} agregados={agregados} itens={lista} filtro={filtro} tipoSel={tipoSel} pagina={Math.min(pagina, totalPaginas)} totalPaginas={totalPaginas} idsProntos={prontos.map((i) => i.id)} gruposProntos={Object.fromEntries(prontos.map((i) => [i.id, i.grupo_numero]))} />
     </div>
   );
 }

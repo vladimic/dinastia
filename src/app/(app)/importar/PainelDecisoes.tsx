@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { FILTROS, NOME_FILTRO, type Filtro } from "@/lib/pdf/filtros";
 import { paraEdicao, tipoDoCampo } from "@/lib/pdf/edicao";
 import { textoDoValor } from "@/lib/pdf/mostrar";
-import { aplicarItens, decidirLote, decidirPorCampo, descartarItem, editarDiferenca, reativarItem, removerErros } from "./actions";
+import { aplicarItens, decidirLote, decidirPorCampo, descartarItem, editarDiferenca, reativarItem, refazerListas, removerErros } from "./actions";
 
 export type Contagens = { pendentes: number; prontos: number; aplicados: number; sem_mudanca: number; erros: number; ignorados: number; diferencasPendentes: number };
 export type Agregado = { escopo: string; campo: string; total: number };
@@ -37,6 +37,7 @@ export function PainelDecisoes({
   pagina,
   totalPaginas,
   idsProntos,
+  gruposProntos,
 }: {
   contagens: Contagens;
   agregados: Agregado[];
@@ -47,10 +48,13 @@ export function PainelDecisoes({
   pagina: number;
   totalPaginas: number;
   idsProntos: number[];
+  /** número do grupo de cada item pronto (para mostrar o andamento ao aplicar) */
+  gruposProntos: Record<number, number | null>;
 }) {
   const router = useRouter();
   const [msg, setMsg] = useState<{ erro: boolean; texto: string } | null>(null);
   const [ocupado, iniciar] = useTransition();
+  const [andamento, setAndamento] = useState<string | null>(null);
 
   // As marcações (aceitar/rejeitar) aparecem na hora e são gravadas em segundo plano, em lote; a página só recarrega ao aplicar.
   const [local, setLocal] = useState<Local>({});
@@ -145,9 +149,12 @@ export function PainelDecisoes({
       const ids = [...prontos];
       let aplicados = 0;
       const falhas: string[] = [];
-      for (let i = 0; i < ids.length; i += 10) {
-        const r = await aplicarItens(ids.slice(i, i + 10));
+      // um a um, para mostrar qual grupo está sendo aplicado; as listas de grupos são refeitas uma vez só, no fim
+      for (let i = 0; i < ids.length; i++) {
+        setAndamento(`Aplicando grupo ${gruposProntos[ids[i]] ?? "?"} (${i + 1} de ${ids.length})…`);
+        const r = await aplicarItens([ids[i]], false);
         if (!r.ok) {
+          setAndamento(null);
           setMsg({ erro: true, texto: r.erro });
           router.refresh();
           return;
@@ -155,6 +162,9 @@ export function PainelDecisoes({
         aplicados += r.aplicados;
         falhas.push(...r.falhas.map((f) => `${f.arquivo}: ${f.motivo}`));
       }
+      setAndamento(`Atualizando as listas de grupos (${aplicados} aplicados)…`);
+      if (aplicados > 0) await refazerListas();
+      setAndamento(null);
       setMsg({ erro: falhas.length > 0, texto: `${aplicados} aplicados na base.` + (falhas.length ? ` ${falhas.length} não aplicados — ${falhas.slice(0, 3).join(" | ")}` : "") });
       router.refresh();
     });
@@ -178,6 +188,12 @@ export function PainelDecisoes({
       </div>
 
       {vazio && <p className="text-sm text-tinta">Nenhum PDF lido ainda. Leia uma pasta acima e as diferenças em relação à base aparecem aqui.</p>}
+
+      {ocupado && andamento && (
+        <p role="status" className="rounded-lg bg-linha px-3 py-2 text-sm font-semibold text-navy">
+          {andamento}
+        </p>
+      )}
 
       {msg && (
         <p role={msg.erro ? "alert" : "status"} className={"rounded-lg px-3 py-2 text-sm font-semibold " + (msg.erro ? "bg-erro-fundo text-erro" : "bg-ok-fundo text-ok")}>
@@ -265,7 +281,7 @@ export function PainelDecisoes({
         )}
         {prontos.size > 0 && (
           <button type="button" disabled={ocupado} onClick={aplicarTodosProntos} className={BTN + " ml-auto min-h-9 bg-laranja px-4 text-sm text-navy hover:brightness-95"}>
-            {ocupado ? "Aplicando…" : `Aplicar os ${prontos.size} prontos na base`}
+            {ocupado ? (andamento ?? "Aplicando…") : `Aplicar os ${prontos.size} prontos na base`}
           </button>
         )}
       </div>
