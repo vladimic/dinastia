@@ -205,8 +205,8 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
                   Furo
                 </th>
               )}
-              {dados.tipos.map((t) => (
-                <th key={t.codigo} scope="col" className={CAB + " bg-ouro-claro! text-center text-ouro-texto"} title={t.descricao}>
+              {dados.tipos.map((t, i) => (
+                <th key={t.codigo} scope="col" className={CAB + " bg-ouro-claro! text-center text-ouro-texto" + (i === 0 ? SEPARA : "")} title={t.descricao}>
                   {t.pct}%
                 </th>
               ))}
@@ -235,8 +235,8 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
                     <Chave ligada={l.furo} rotulo={`Grupo ${l.numero}: pagamento com furo`} aoAlternar={() => alternarFuro(l)} />
                   </td>
                 )}
-                {dados.tipos.map((t) => (
-                  <td key={t.codigo} className={CEL + " bg-creme text-center group-hover:bg-lavanda"}>
+                {dados.tipos.map((t, i) => (
+                  <td key={t.codigo} className={CEL + " bg-creme text-center group-hover:bg-lavanda" + (i === 0 ? SEPARA : "")}>
                     <Chave ligada={l.tipos.includes(t.codigo)} rotulo={`Grupo ${l.numero}: parcela ${t.pct}%`} aoAlternar={() => alternarTipo(l, t.codigo)} />
                   </td>
                 ))}
@@ -270,6 +270,8 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
 // veículos: quantidades de parcelas reduzidas dos planos em duas fases (só consulta: vêm do PDF)
 const QTD_REDUZIDAS = [6, 12, 18, 24];
 const CAB = "sticky top-0 z-20 border-b border-borda bg-linha px-4 py-2 text-[12px] font-bold text-navy first:rounded-tl-lg last:rounded-tr-lg";
+// linha fina que separa o furo da primeira coluna de tipo de parcela (100%)
+const SEPARA = " border-l border-borda-campo";
 const CEL = "border-b border-linha px-4 py-1.5";
 
 // verde = ligado (o grupo oferece / tem furo); cinza = desligado
