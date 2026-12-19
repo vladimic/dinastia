@@ -151,6 +151,8 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
   const semFuro = familia === "veiculos"; // veículos não trabalham com furo
   const mostrar = new Set(visiveis.map((g) => g.numero));
   const lista = linhas.filter((l) => mostrar.has(l.numero));
+  // mesma regra do seletor de grupos: a tabela vigente é da próxima assembleia enquanto a data dela não passou
+  const realizadas = (l: LinhaLote) => (l.data && l.data >= hoje ? l.assembleia - 1 : l.assembleia);
 
   // liga ou desliga na tela já e grava; se a gravação falhar, a célula volta ao que era
   async function gravar(numero: number, mudar: (l: LinhaLote) => LinhaLote, desfazer: (l: LinhaLote) => LinhaLote, enviar: () => Promise<{ ok: boolean }>) {
@@ -195,6 +197,9 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
               <th scope="col" className={CAB + " left-0 z-30 text-left"}>
                 Grupo
               </th>
+              <th scope="col" className={CAB + " text-center"} title="Assembleias já realizadas do grupo">
+                Realizadas
+              </th>
               {dados.tipos.map((t) => (
                 <th key={t.codigo} scope="col" className={CAB + " text-center"} title={t.descricao}>
                   {t.pct}%
@@ -224,6 +229,7 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
                 <th scope="row" className={CEL + " sticky left-0 z-10 bg-white text-left font-extrabold tabular-nums group-hover:bg-lavanda"}>
                   {l.numero}
                 </th>
+                <td className={CEL + " bg-white text-center tabular-nums group-hover:bg-lavanda"}>{realizadas(l)}</td>
                 {dados.tipos.map((t) => (
                   <td key={t.codigo} className={CEL + " bg-white text-center group-hover:bg-lavanda"}>
                     <Chave ligada={l.tipos.includes(t.codigo)} rotulo={`Grupo ${l.numero}: parcela ${t.pct}%`} aoAlternar={() => alternarTipo(l, t.codigo)} />
@@ -247,7 +253,7 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
             ))}
             {!lista.length && (
               <tr>
-                <td colSpan={dados.tipos.length + (semFuro ? 2 + QTD_REDUZIDAS.length : 2)} className="px-3 py-4 text-sm text-tinta">
+                <td colSpan={dados.tipos.length + (semFuro ? 3 + QTD_REDUZIDAS.length : 3)} className="px-3 py-4 text-sm text-tinta">
                   Nenhum grupo com esses filtros.
                 </td>
               </tr>
