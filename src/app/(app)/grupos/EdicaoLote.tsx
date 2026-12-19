@@ -2,8 +2,8 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { alternarTipoParcela, carregarLote, definirPagamentoComFuro, fecharLote, type DadosLote, type LinhaLote } from "./actions";
-import { temAC, useFiltrosGrupos } from "./FiltrosGrupos";
+import { alternarTipoParcela, carregarLote, definirPagamentoComFuro, definirReduzidaVeiculo, fecharLote, type DadosLote, type LinhaLote } from "./actions";
+import { useFiltrosGrupos } from "./FiltrosGrupos";
 import type { ItemGrupo } from "./SeletorGrupo";
 
 // Edição em lote (botão do cabeçalho de Grupos e Tabelas): uma tabela com todos os grupos da família, em que se liga ou desliga
@@ -186,6 +186,23 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
     return gravar(l.numero, (x) => ({ ...x, furo: novo }), (x) => ({ ...x, furo: !novo }), () => definirPagamentoComFuro(l.versaoId, novo, false));
   };
 
+  // veículos: a reduzida do grupo é uma só (6, 12, 18, 24 ou AC); ligar uma opção desliga a outra, e desligar a ativa tira a reduzida
+  const reduzidaAtiva = (l: LinhaLote): number | "AC" | null => (!l.tipos.includes("RED") ? null : (l.fases ?? [])[0] ?? "AC");
+  const alternarReduzida = (l: LinhaLote, opcao: number | "AC") => {
+    const antes = { tipos: l.tipos, fases: l.fases };
+    const novo = reduzidaAtiva(l) === opcao ? null : opcao;
+    return gravar(
+      l.numero,
+      (x) => ({
+        ...x,
+        tipos: novo === null ? x.tipos.filter((t) => t !== "RED") : x.tipos.includes("RED") ? x.tipos : [...x.tipos, "RED"],
+        fases: typeof novo === "number" ? [novo] : [],
+      }),
+      (x) => ({ ...x, tipos: antes.tipos, fases: antes.fases }),
+      () => definirReduzidaVeiculo(l.versaoId, novo, false),
+    );
+  };
+
   return (
     <>
       <div className="flex flex-nowrap items-center gap-x-2 overflow-x-auto border-b border-borda bg-white px-6 py-3">{barra}</div>
@@ -212,7 +229,7 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
               ))}
               {semFuro &&
                 QTD_REDUZIDAS.map((q) => (
-                  <th key={q} scope="col" className={CAB + " text-center"} title={`Plano reduzido com ${q} parcelas reduzidas (vem do PDF)`}>
+                  <th key={q} scope="col" className={CAB + " text-center"} title={`Plano reduzido com ${q} parcelas reduzidas`}>
                     {q}
                   </th>
                 ))}
@@ -242,13 +259,13 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
                 ))}
                 {semFuro &&
                   QTD_REDUZIDAS.map((q) => (
-                    <td key={q} className={CEL + " bg-white text-center group-hover:bg-lavanda"} aria-label={`Grupo ${l.numero}: ${q} parcelas reduzidas ${(l.fases ?? []).includes(q) ? "sim" : "não"}`}>
-                      <i aria-hidden="true" className={"inline-block h-2.5 w-2.5 rounded-full " + ((l.fases ?? []).includes(q) ? "bg-ok" : "bg-chave-off")} />
+                    <td key={q} className={CEL + " bg-white text-center group-hover:bg-lavanda"}>
+                      <Chave ligada={reduzidaAtiva(l) === q} rotulo={`Grupo ${l.numero}: ${q} parcelas reduzidas`} aoAlternar={() => alternarReduzida(l, q)} />
                     </td>
                   ))}
                 {semFuro && (
-                  <td className={CEL + " bg-white text-center group-hover:bg-lavanda"} aria-label={`Grupo ${l.numero}: reduzida até a contemplação ${temAC(paraItem(l, dados.tipos)) ? "sim" : "não"}`}>
-                    <i aria-hidden="true" className={"inline-block h-2.5 w-2.5 rounded-full " + (temAC(paraItem(l, dados.tipos)) ? "bg-ok" : "bg-chave-off")} />
+                  <td className={CEL + " bg-white text-center group-hover:bg-lavanda"}>
+                    <Chave ligada={reduzidaAtiva(l) === "AC"} rotulo={`Grupo ${l.numero}: reduzida até a contemplação`} aoAlternar={() => alternarReduzida(l, "AC")} />
                   </td>
                 )}
               </tr>
@@ -267,7 +284,7 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
   );
 }
 
-// veículos: quantidades de parcelas reduzidas dos planos em duas fases (só consulta: vêm do PDF)
+// veículos: quantidades de parcelas reduzidas dos planos em duas fases
 const QTD_REDUZIDAS = [6, 12, 18, 24];
 const CAB = "sticky top-0 z-20 border-b border-borda bg-linha px-4 py-2 text-[12px] font-bold text-navy first:rounded-tl-lg last:rounded-tr-lg";
 // linha fina que separa o furo da primeira coluna de tipo de parcela (100%)

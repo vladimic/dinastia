@@ -112,6 +112,50 @@ export async function alternarTipoParcela(versaoId: number, tipo: string, marcad
   return { ok: true };
 }
 
+// Veículos, edição em lote: escolhe a parcela reduzida do grupo na versão vigente. O grupo tem uma reduzida só, então as opções
+// (6, 12, 18, 24 parcelas reduzidas ou AC = até a contemplação) se excluem; null = sem reduzida.
+// Já em duas fases: troca só a quantidade e mantém o % e o prazo total do plano. Até a contemplação: 50% da parcela linear.
+// Grupo sem reduzida (ou em AC) que passa para N parcelas não tem % cadastrado: entra com 0,60% (Plano 50) e prazo total = prazo do grupo.
+const QTD_REDUZIDAS = [6, 12, 18, 24];
+export async function definirReduzidaVeiculo(versaoId: number, opcao: number | "AC" | null, atualizarLista = true): Promise<{ ok: boolean }> {
+  if (!(await ehAdministrador()) || !Number.isInteger(versaoId)) return { ok: false };
+  if (opcao !== null && opcao !== "AC" && !QTD_REDUZIDAS.includes(opcao)) return { ok: false };
+  const supabase = await createClient();
+  const versao = await supabase.from("grupo_assembleia").select("id, grupo(prazo_grupo_meses, familia)").eq("id", versaoId).single();
+  if (versao.error) return { ok: false };
+  const gr = versao.data.grupo as unknown as { prazo_grupo_meses: number; familia: string } | null;
+  if (!gr || gr.familia !== "veiculos") return { ok: false };
+
+  let erro;
+  if (opcao === null) {
+    ({ error: erro } = await supabase.from("grupo_assembleia_tipo_parcela").delete().eq("grupo_assembleia_id", versaoId).eq("tipo_parcela", "RED"));
+  } else {
+    const atual = await supabase
+      .from("grupo_assembleia_tipo_parcela")
+      .select("fase1_pct, fase1_parcelas, fase2_parcelas")
+      .eq("grupo_assembleia_id", versaoId)
+      .eq("tipo_parcela", "RED")
+      .maybeSingle();
+    if (atual.error) return { ok: false };
+    const duasFases = atual.data?.fase1_parcelas != null && atual.data?.fase2_parcelas != null;
+    let campos: { fase1_pct: number; fase1_parcelas: number | null; fase2_parcelas: number | null };
+    if (opcao === "AC") {
+      campos = { fase1_pct: 50, fase1_parcelas: null, fase2_parcelas: null };
+    } else {
+      const total = duasFases ? Number(atual.data!.fase1_parcelas) + Number(atual.data!.fase2_parcelas) : gr.prazo_grupo_meses;
+      if (total - opcao < 1) return { ok: false };
+      campos = { fase1_pct: duasFases ? Number(atual.data!.fase1_pct) : 0.6, fase1_parcelas: opcao, fase2_parcelas: total - opcao };
+    }
+    ({ error: erro } = await supabase
+      .from("grupo_assembleia_tipo_parcela")
+      .upsert({ grupo_assembleia_id: versaoId, tipo_parcela: "RED", ...campos }, { onConflict: "grupo_assembleia_id,tipo_parcela" }));
+  }
+  if (erro) return { ok: false };
+  if (atualizarLista) await refazerListaDaVersao(supabase, versaoId);
+  revalidatePath("/grupos");
+  return { ok: true };
+}
+
 // Pagamento com furo na versão vigente: true = sim, false = não.
 export async function definirPagamentoComFuro(versaoId: number, valor: boolean, atualizarLista = true): Promise<{ ok: boolean }> {
   if (!(await ehAdministrador()) || !Number.isInteger(versaoId)) return { ok: false };
