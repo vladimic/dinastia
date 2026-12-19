@@ -2,6 +2,14 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0171",
+    data: "19/12/2026",
+    itens: [
+      "Importar tabelas: ao aplicar na base, o botão e um aviso mostram o grupo em andamento (\"Aplicando grupo 580 (3 de 40)…\"), para saber que não travou.",
+      "Importar tabelas: nova assembleia sem nenhuma diferença (só mudou a assembleia) entra direto na base na leitura da pasta, sem pedir decisão.",
+    ],
+  },
+  {
     numero: "0170",
     data: "10/12/2026",
     itens: [

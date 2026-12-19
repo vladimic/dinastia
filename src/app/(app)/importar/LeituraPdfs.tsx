@@ -22,7 +22,7 @@ async function sha256(dados: ArrayBuffer) {
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-const VAZIO: ResumoLote = { lidos: 0, novos: 0, novasAssembleias: 0, semMudanca: 0, comDiferencas: 0, ignorados: 0, erros: 0 };
+const VAZIO: ResumoLote = { lidos: 0, novos: 0, novasAssembleias: 0, semMudanca: 0, comDiferencas: 0, ignorados: 0, erros: 0, aplicadosDireto: 0 };
 
 // Lê os PDFs da pasta escolhida (só a raiz), no próprio navegador, e manda ao Dinastia o que foi lido (não os PDFs).
 export function LeituraPdfs({ rotulo, caminho, chave }: { rotulo: string; caminho: string; chave: string }) {
@@ -207,6 +207,11 @@ export function LeituraPdfs({ rotulo, caminho, chave }: { rotulo: string; caminh
       {erro && (
         <p role="alert" className="text-xs font-semibold text-erro">
           {erro}
+        </p>
+      )}
+      {resumo && resumo.r.aplicadosDireto > 0 && (
+        <p role="status" className="text-xs font-semibold text-ok">
+          {resumo.r.aplicadosDireto} {resumo.r.aplicadosDireto === 1 ? "grupo entrou" : "grupos entraram"} direto na base (só mudou a assembleia, sem diferenças a decidir).
         </p>
       )}
       {resumo && resumo.ilegiveis.length > 0 && (
