@@ -2,6 +2,13 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0173",
+    data: "19/12/2026",
+    itens: [
+      "Edição em lote: nova coluna \"Realizadas\", ao lado do grupo, com a quantidade de assembleias já realizadas (mesma conta do seletor de grupos: enquanto a data da assembleia vigente não passou, ela não conta).",
+    ],
+  },
+  {
     numero: "0172",
     data: "19/12/2026",
     itens: [
