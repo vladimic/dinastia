@@ -103,7 +103,6 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/grupos">["
           />
         ) : (
           <>
-            {numeroGrupo ? <p className="text-sm font-semibold text-erro">Grupo {numeroGrupo} não encontrado.</p> : null}
             {seletor}
             {grupos.length > 0 && <p className="text-sm text-tinta">Escolha um grupo para ver os dados e simular.</p>}
           </>

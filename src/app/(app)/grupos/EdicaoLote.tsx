@@ -200,8 +200,13 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
               <th scope="col" className={CAB + " text-center"} title="Assembleias já realizadas do grupo">
                 Realizadas
               </th>
+              {!semFuro && (
+                <th scope="col" className={CAB + " text-center"}>
+                  Furo
+                </th>
+              )}
               {dados.tipos.map((t) => (
-                <th key={t.codigo} scope="col" className={CAB + " text-center"} title={t.descricao}>
+                <th key={t.codigo} scope="col" className={CAB + " bg-ouro-claro! text-center text-ouro-texto"} title={t.descricao}>
                   {t.pct}%
                 </th>
               ))}
@@ -216,11 +221,6 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
                   AC
                 </th>
               )}
-              {!semFuro && (
-                <th scope="col" className={CAB + " text-center"}>
-                  Furo
-                </th>
-              )}
             </tr>
           </thead>
           <tbody>
@@ -230,8 +230,13 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
                   {l.numero}
                 </th>
                 <td className={CEL + " bg-white text-center tabular-nums group-hover:bg-lavanda"}>{realizadas(l)}</td>
+                {!semFuro && (
+                  <td className={CEL + " bg-white text-center group-hover:bg-lavanda"}>
+                    <Chave ligada={l.furo} rotulo={`Grupo ${l.numero}: pagamento com furo`} aoAlternar={() => alternarFuro(l)} />
+                  </td>
+                )}
                 {dados.tipos.map((t) => (
-                  <td key={t.codigo} className={CEL + " bg-white text-center group-hover:bg-lavanda"}>
+                  <td key={t.codigo} className={CEL + " bg-creme text-center group-hover:bg-lavanda"}>
                     <Chave ligada={l.tipos.includes(t.codigo)} rotulo={`Grupo ${l.numero}: parcela ${t.pct}%`} aoAlternar={() => alternarTipo(l, t.codigo)} />
                   </td>
                 ))}
@@ -246,9 +251,6 @@ function Tabela({ familia, dados, mudarPendentes, aviso }: { familia: string; da
                     <i aria-hidden="true" className={"inline-block h-2.5 w-2.5 rounded-full " + (temAC(paraItem(l, dados.tipos)) ? "bg-ok" : "bg-chave-off")} />
                   </td>
                 )}
-                {!semFuro && <td className={CEL + " bg-white text-center group-hover:bg-lavanda"}>
-                  <Chave ligada={l.furo} rotulo={`Grupo ${l.numero}: pagamento com furo`} aoAlternar={() => alternarFuro(l)} />
-                </td>}
               </tr>
             ))}
             {!lista.length && (
