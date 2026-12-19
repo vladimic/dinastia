@@ -173,9 +173,12 @@ export function interpretar(linhas: Linha[], arquivo: string, hash: string): Lei
       erros.push("regras de embutido não encontradas");
     } else {
       const trecho = plano.slice(inicio).split(/Entregas condicionadas|Valores e condições/)[0];
-      for (const parte of trecho.split("|").map((x) => x.trim()).filter(Boolean)) {
+      // duas regras podem vir juntas na mesma parte, ligadas por " e " ("… com recursos próprios e Lances Livre e Fidelidade: permitido …")
+      const separa = new RegExp(`\\s+e\\s+(?=${SUJ}\\s*:)`);
+      for (const parte of trecho.split("|").flatMap((x) => x.split(separa)).map((x) => x.trim()).filter(Boolean)) {
         const comDoisPontos = parte.match(new RegExp(`^(${SUJ})\\s*:\\s*(.+)$`));
-        const semDoisPontos = parte.match(new RegExp(`^(${SUJ})\\s+(deve ser pago.+)$`));
+        // "Lance Limitado 100% do lance deve ser pago com recursos próprios" = "Lance Limitado deve ser pago 100% do lance com recursos próprios"
+        const semDoisPontos = parte.replace(new RegExp(`^(${SUJ})\\s+100% do lance deve ser pago com recursos próprios`), "$1 deve ser pago 100% do lance com recursos próprios").match(new RegExp(`^(${SUJ})\\s+(deve ser pago.+)$`));
         const m = comDoisPontos ?? semDoisPontos;
         if (!m) {
           erros.push(`regra de embutido não reconhecida: ${parte.slice(0, 80)}`);
@@ -191,7 +194,9 @@ export function interpretar(linhas: Linha[], arquivo: string, hash: string): Lei
         const tipos = ([["Livre", "LIV"], ["Limitado", "LIM"], ["Fixo", "FIX"], ["Fidelidade", "FID"]] as const).filter(([k]) => sujeito.includes(k)).map(([, t]) => t);
         const r1 = regra.match(/embutir\)\s*(aprox\.\s*)?(\d+) parcelas \((\d+)% (do valor ofertado|da categoria)\)/);
         const r2 = regra.match(/embutir\)\s*(\d+)% do valor ofertado/);
-        if (/embutir/.test(regra) && !r1 && !r2) {
+        // "permitido embutir o equivalente ao valor do imóvel próprio (MATRÍCULA/AVALIAÇÃO) ou deve ser pago 100% com recursos próprios": embute o lance inteiro (o teto é o valor do imóvel, que a base não guarda)
+        const r3 = /embutir o equivalente ao valor do imóvel próprio/.test(regra);
+        if (/embutir/.test(regra) && !r1 && !r2 && !r3) {
           erros.push(`regra de embutido não reconhecida: ${regra.slice(0, 80)}`);
           continue;
         }
@@ -210,6 +215,7 @@ export function interpretar(linhas: Linha[], arquivo: string, hash: string): Lei
             d.emb_parc = Number(r1[2]);
             if (r1[4].includes("ofertado")) d.emb_pct = Number(r1[3]);
           } else if (r2) d.emb_pct = Number(r2[1]);
+          else if (r3) d.emb_pct = 100;
         }
       }
     }

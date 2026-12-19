@@ -2,6 +2,13 @@
 // Regra: a cada mudança entregue, acrescentar uma entrada NO TOPO.
 export const VERSOES: { numero: string; data: string; itens: string[] }[] = [
   {
+    numero: "0172",
+    data: "19/12/2026",
+    itens: [
+      "Importar tabelas: o leitor passou a entender o PDF do grupo 580 (Limitado 100% recurso próprio e Livre/Fidelidade \"embutir o equivalente ao valor do imóvel próprio\" na mesma frase); Livre e Fidelidade entram com embutido de 100% do lance.",
+    ],
+  },
+  {
     numero: "0171",
     data: "19/12/2026",
     itens: [
